@@ -1,0 +1,75 @@
+<!--
+  CHEAT SHEET (A6 = 105×148mm) — Print double-sided, fold or keep loose in apron
+
+  FRONT: Customer-facing troubleshooting
+  BACK: Seller reference (pricing, cash, phrases)
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 105 296" width="105mm" height="296mm">
+  <!-- This is 2× A6 stacked (front + back) - print double-sided on A6 paper -->
+
+  <!-- ====== FRONT (top half: 0-148mm) ====== -->
+  <rect x="0" y="0" width="105" height="148" fill="#fdfbf7"/>
+  <rect x="2" y="2" width="101" height="144" fill="none" stroke="#e8e0d4" stroke-width="1" rx="3"/>
+
+  <!-- Header -->
+  <rect x="5" y="5" width="95" height="18" rx="2" fill="#1a5f3a"/>
+  <text x="52.5" y="17" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff" text-anchor="middle">KLANT HULP • CUSTOMER HELP</text>
+
+  <!-- Steps -->
+  <text x="10" y="32" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="#1a5f3a">HOE TE BETALEN:</text>
+  <text x="10" y="42" font-family="system-ui, sans-serif" font-size="7" fill="#1a1a1a">1. Open je bankapp (ING, Rabo, ABN, Bunq, Revolut...)</text>
+  <text x="10" y="50" font-family="system-ui, sans-serif" font-size="7" fill="#1a1a1a">2. Scan de QR-code op het bord</text>
+  <text x="10" y="58" font-family="system-ui, sans-serif" font-size="7" fill="#1a1a1a">3. Kies aantal oliebollen (knoppen 1-10 of typ aantal)</text>
+  <text x="10" y="66" font-family="system-ui, sans-serif" font-size="7" fill="#1a1a1a">4. Druk op de groene knop "Betaal €X,XX"</text>
+  <text x="10" y="74" font-family="system-ui, sans-serif" font-size="7" fill="#1a1a1a">5. Bevestig in je bankapp (FaceID / vingerafdruk / PIN)</text>
+  <text x="10" y="82" font-family="system-ui, sans-serif" font-size="7" fill="#1a1a1a">6. Klaar! Pak je oliebollen</text>
+
+  <!-- Problems -->
+  <text x="10" y="96" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="#c0392b">WERKT NIET?</text>
+  <text x="10" y="105" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">• Camera schoon? Heldere licht? Telefoon stilhouden?</text>
+  <text x="10" y="112" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">• Bankapp geüpdatet? (App Store / Play Store)</text>
+  <text x="10" y="119" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">• Geen bankapp? → Betaal contant</text>
+  <text x="10" y="126" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">• Vraag de verkoper om hulp</text>
+
+  <!-- English -->
+  <line x1="10" y1="134" x2="95" y2="134" stroke="#e8e0d4" stroke-width="0.5"/>
+  <text x="10" y="142" font-family="system-ui, sans-serif" font-size="6.5" fill="#888" font-weight="600">ENGLISH:</text>
+  <text x="10" y="149" font-family="system-ui, sans-serif" font-size="6" fill="#888">1. Open your banking app</text>
+  <text x="10" y="155" font-family="system-ui, sans-serif" font-size="6" fill="#888">2. Scan QR code on the sign</text>
+  <text x="10" y="161" font-family="system-ui, sans-serif" font-size="6" fill="#888">3. Choose quantity → Tap green "Pay" button</text>
+  <text x="10" y="167" font-family="system-ui, sans-serif" font-size="6" fill="#888">4. Confirm in your banking app</text>
+
+  <!-- ====== BACK (bottom half: 148-296mm) ====== -->
+  <rect x="0" y="148" width="105" height="148" fill="#fdfbf7"/>
+  <rect x="2" y="150" width="101" height="144" fill="none" stroke="#e8e0d4" stroke-width="1" rx="3"/>
+
+  <!-- Header -->
+  <rect x="5" y="153" width="95" height="18" rx="2" fill="#1a5f3a"/>
+  <text x="52.5" y="165" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff" text-anchor="middle">VERKOPER REFERENTIE • SELLER REF</text>
+
+  <!-- Price info -->
+  <text x="10" y="180" font-family="system-ui, sans-serif" font-size="7" font-weight="700" fill="#1a5f3a">PRIJS: €1,20 per oliebol</text>
+  <text x="10" y="188" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">Aantal × €1,20 = Totaal (klant hoeft niks te rekenen)</text>
+
+  <!-- Price change -->
+  <text x="10" y="200" font-family="system-ui, sans-serif" font-size="7" font-weight="700" fill="#1a5f3a">PRIJS WIJZIGEN:</text>
+  <text x="10" y="208" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">1. Open admin.html op telefoon</text>
+  <text x="10" y="214" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">2. PIN: Plornpl1</text>
+  <text x="10" y="220" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">3. Nieuwe prijs invoeren → Opslaan</text>
+  <text x="10" y="226" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">4. Git commit + push (voor blijvende wijziging)</text>
+  <text x="10" y="232" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">   OF: lokaal testen zonder deploy (localStorage)</text>
+
+  <!-- Cash backup -->
+  <text x="10" y="244" font-family="system-ui, sans-serif" font-size="7" font-weight="700" fill="#c0392b">CONTANT GELD (wisselgeld):</text>
+  <text x="10" y="252" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">• €1, €2, €5 munten meenemen</text>
+  <text x="10" y="258" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">• "Geen app? Geen probleem — contant kan ook"</text>
+
+  <!-- Phrases -->
+  <text x="10" y="270" font-family="system-ui, sans-serif" font-size="7" font-weight="700" fill="#1a5f3a">TE ZEGGEN:</text>
+  <text x="10" y="278" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">• "Scan de code, kies aantal, druk op betalen"</text>
+  <text x="10" y="284" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">• "Werkt in elke Nederlandse bankapp"</text>
+  <text x="10" y="290" font-family="system-ui, sans-serif" font-size="6.5" fill="#4a4a4a">• "Geen Tikkies, geen links — alleen deze code"</text>
+
+  <!-- IBAN reference -->
+  <text x="10" y="302" font-family="system-ui, sans-serif" font-size="5.5" fill="#888">IBAN: NL41 REVO 5533 2404 97 (Kay's Oliebollen)</text>
+</svg>

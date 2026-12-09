@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
+  <title>Admin - Kay's Oliebollen</title>
+  <style>
+    :root {
+      --green: #1a5f3a;
+      --green-dark: #14472c;
+      --green-light: #2d8a4f;
+      --red: #c0392b;
+      --red-dark: #a93226;
+      --cream: #fdfbf7;
+      --cream-dark: #f5f0e8;
+      --text: #1a1a1a;
+      --text-light: #4a4a4a;
+      --white: #ffffff;
+      --shadow: 0 4px 12px rgba(0,0,0,0.1);
+      --shadow-press: 0 1px 3px rgba(0,0,0,0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --green: #4ade80;
+        --green-dark: #22c55e;
+        --green-light: #86efac;
+        --red: #f87171;
+        --red-dark: #ef4444;
+        --cream: #1a1a1a;
+        --cream-dark: #262626;
+        --text: #f5f5f5;
+        --text-light: #d4d44d;
+        --white: #1e1e1e;
+        --shadow: 0 4px 12px rgba(0,0,0,0.3);
+        --shadow-press: 0 1px 3px rgba(0,0,0,0.4);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    header { text-align: center; margin-bottom: 28px; }
+    .logo { font-size: clamp(24px, 5vw, 32px); font-weight: 800; color: var(--green); letter-spacing: -0.5px; margin-bottom: 4px; }
+    .subtitle { font-size: 15px; color: var(--text-light); font-weight: 500; }
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      border: 2px solid var(--cream-dark);
+    }
+    .card-title { font-size: 19px; font-weight: 700; margin-bottom: 20px; color: var(--text); }
+    .field { margin-bottom: 20px; }
+    .field:last-of-type { margin-bottom: 0; }
+    label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    .input-group { display: flex; align-items: center; gap: 12px; }
+    input[type="number"], input[type="password"] {
+      flex: 1; min-height: 56px; padding: 0 16px; font-size: 22px; font-weight: 600;
+      border: 2px solid var(--cream-dark); border-radius: var(--radius-sm);
+      background: var(--cream); color: var(--text); text-align: center;
+    }
+    input:focus { outline: 3px solid var(--green-light); outline-offset: 2px; border-color: var(--green); }
+    .currency { font-size: 22px; font-weight: 700; color: var(--green); }
+    .btn {
+      width: 100%; min-height: 56px; border: none; border-radius: var(--radius-sm);
+      font-size: 18px; font-weight: 700; cursor: pointer; transition: all 0.1s ease;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-primary { background: var(--green); color: var(--white); box-shadow: var(--shadow); }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0) scale(0.99); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-danger { background: var(--red); color: var(--white); }
+    .btn-danger:hover { background: var(--red-dark); }
+    .btn:focus-visible { outline: 3px solid var(--green-light); outline-offset: 2px; }
+    .iban-display {
+      background: var(--cream); border: 1px dashed var(--cream-dark); border-radius: var(--radius-sm);
+      padding: 16px; font-family: monospace; font-size: 14px; word-break: break-all;
+      color: var(--text-light); text-align: center;
+    }
+    .status-msg {
+      min-height: 24px; font-size: 14px; text-align: center; margin-top: 12px;
+      transition: opacity 0.2s;
+    }
+    .status-msg.success { color: var(--green); }
+    .status-msg.error { color: var(--red); }
+    .status-msg.info { color: var(--text-light); }
+    .lockout-msg { background: #fff3f3; border: 1px solid #ffcccc; color: var(--red); padding: 12px; border-radius: var(--radius-sm); text-align: center; font-weight: 600; display: none; }
+    @media (prefers-color-scheme: dark) { .lockout-msg { background: #3d1a1a; border-color: #5c1a1a; } }
+    .hint { font-size: 13px; color: var(--text-light); margin-top: 8px; text-align: center; }
+    .deploy-box {
+      background: var(--cream); border: 1px solid var(--cream-dark); border-radius: var(--radius-sm);
+      padding: 16px; font-size: 14px; line-height: 1.7;
+    }
+    .deploy-box code { background: var(--white); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+    .deploy-box ol { margin-left: 20px; margin-top: 8px; }
+    .deploy-box li { margin: 6px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Kay's Oliebollen</div>
+      <div class="subtitle">Admin — Prijsbeheer</div>
+    </header>
+
+    <!-- Login Screen -->
+    <div class="card" id="loginScreen" aria-labelledby="login-title">
+      <h2 id="login-title" class="card-title">Inloggen</h2>
+      <div class="field">
+        <label for="pinInput">PIN-code</label>
+        <input type="password" id="pinInput" inputmode="numeric" autocomplete="one-time-code" aria-label="Admin PIN" placeholder="••••••••">
+      </div>
+      <div class="lockout-msg" id="lockoutMsg" role="alert" aria-live="assertive"></div>
+      <button class="btn btn-primary" id="loginBtn" aria-label="Inloggen met PIN">Inloggen</button>
+      <p class="status-msg" id="loginStatus" aria-live="polite"></p>
+    </div>
+
+    <!-- Admin Screen (hidden until login) -->
+    <div class="card" id="adminScreen" hidden aria-labelledby="admin-title">
+      <h2 id="admin-title" class="card-title">Prijs Instellen</h2>
+
+      <div class="field">
+        <label>IBAN (alleen-lezen)</label>
+        <div class="iban-display" id="ibanDisplay">NL41 REVO 5533 2404 97</div>
+      </div>
+
+      <div class="field">
+        <label for="priceInput">Prijs per oliebol</label>
+        <div class="input-group">
+          <span class="currency">€</span>
+          <input type="number" id="priceInput" step="0.05" min="0.50" max="10.00" inputmode="decimal" aria-label="Prijs per oliebol in euro" value="1.20">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="saveBtn" aria-label="Prijs opslaan en deploy instructies tonen">
+        <span id="saveBtnText">Opslaan & Deploy Instructies</span>
+      </button>
+
+      <p class="status-msg" id="saveStatus" aria-live="polite"></p>
+
+      <div class="hint">Na opslaan: commit & push naar GitHub → GitHub Pages updates automatisch (~30 sec)</div>
+
+      <div class="deploy-box" id="deployInstructions" hidden>
+        <strong>Deploy stappen:</strong>
+        <ol>
+          <li>Open terminal in de repo map</li>
+          <li><code>git add index.html</code> (bevat de nieuwe prijs via localStorage sync)</li>
+          <li><code>git commit -m "Prijs update: €<span id="commitPrice">1,20</span>"</code></li>
+          <li><code>git push</code></li>
+          <li>Wacht ~30 sec, test op <code>https://kaysessink.github.io/oliebollen/</code></li>
+        </ol>
+        <p style="margin-top:12px;"><strong>Alternatief (sneller voor testen):</strong> De prijs wordt direct lokaal opgeslagen in localStorage. Open <code>index.html</code> op je telefoon om direct te testen zonder deploy.</p>
+      </div>
+
+      <button class="btn btn-danger" id="logoutBtn" style="margin-top: 16px;" aria-label="Uitloggen">Uitloggen</button>
+    </div>
+
+    <footer style="margin-top: auto; text-align: center; font-size: 12px; color: var(--text-light); padding-top: 20px;">
+      <p>Kay's Oliebollen Admin • Geen data verzonden • Alleen localStorage</p>
+    </footer>
+  </div>
+
+  <script>
+    // ====== CONFIG ======
+    const CORRECT_PIN = 'Plornpl1';
+    const IBAN = 'NL41REVO5533240497';
+    const IBAN_DISPLAY = 'NL41 REVO 5533 2404 97';
+    const MIN_PRICE = 0.50;
+    const MAX_PRICE = 10.00;
+    const STEP = 0.05;
+
+    // ====== STATE ======
+    let failedAttempts = 0;
+    let lockoutUntil = 0;
+
+    // ====== DOM ======
+    const loginScreen = document.getElementById('loginScreen');
+    const adminScreen = document.getElementById('adminScreen');
+    const pinInput = document.getElementById('pinInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginStatus = document.getElementById('loginStatus');
+    const lockoutMsg = document.getElementById('lockoutMsg');
+    const priceInput = document.getElementById('priceInput');
+    const saveBtn = document.getElementById('saveBtn');
+    const saveBtnText = document.getElementById('saveBtnText');
+    const saveStatus = document.getElementById('saveStatus');
+    const deployInstructions = document.getElementById('deployInstructions');
+    const commitPrice = document.getElementById('commitPrice');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const ibanDisplay = document.getElementById('ibanDisplay');
+
+    // ====== UTILS ======
+    function formatEuro(amount) {
+      return '€' + amount.toFixed(2).replace('.', ',');
+    }
+
+    function showLockout(remainingMs) {
+      const mins = Math.ceil(remainingMs / 60000);
+      lockoutMsg.textContent = `Te veel pogingen. Probeer over ${mins} minuut${mins !== 1 ? 'en' : ''} opnieuw.`;
+      lockoutMsg.style.display = 'block';
+      loginBtn.disabled = true;
+      pinInput.disabled = true;
+    }
+
+    function hideLockout() {
+      lockoutMsg.style.display = 'none';
+      loginBtn.disabled = false;
+      pinInput.disabled = false;
+    }
+
+    function checkLockout() {
+      const now = Date.now();
+      if (lockoutUntil > now) {
+        showLockout(lockoutUntil - now);
+        const interval = setInterval(() => {
+          if (Date.now() >= lockoutUntil) {
+            clearInterval(interval);
+            hideLockout();
+            failedAttempts = 0;
+          } else {
+            showLockout(lockoutUntil - Date.now());
+          }
+        }, 1000);
+        return true;
+      }
+      return false;
+    }
+
+    // ====== LOGIN ======
+    loginBtn.addEventListener('click', () => {
+      if (checkLockout()) return;
+
+      const pin = pinInput.value.trim();
+      if (!pin) {
+        loginStatus.textContent = 'Voer je PIN in';
+        loginStatus.className = 'status-msg error';
+        return;
+      }
+
+      if (pin === CORRECT_PIN) {
+        // Success
+        failedAttempts = 0;
+        lockoutUntil = 0;
+        loginStatus.textContent = '';
+        loginScreen.hidden = true;
+        adminScreen.hidden = false;
+        pinInput.value = '';
+
+        // Load current price from localStorage
+        try {
+          const stored = localStorage.getItem('oliebollen_price');
+          if (stored) {
+            const parsed = parseFloat(stored);
+            if (!isNaN(parsed)) priceInput.value = parsed.toFixed(2);
+          }
+        } catch (e) { /* ignore */ }
+
+        ibanDisplay.textContent = IBAN_DISPLAY;
+      } else {
+        // Failed
+        failedAttempts++;
+        loginStatus.textContent = `Onjuiste PIN (${failedAttempts}/3)`;
+        loginStatus.className = 'status-msg error';
+        pinInput.value = '';
+
+        if (failedAttempts >= 3) {
+          lockoutUntil = Date.now() + 5 * 60 * 1000; // 5 minutes
+          checkLockout();
+        }
+      }
+    });
+
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loginBtn.click();
+    });
+
+    // ====== SAVE PRICE ======
+    saveBtn.addEventListener('click', () => {
+      const val = parseFloat(priceInput.value);
+      if (isNaN(val) || val < MIN_PRICE || val > MAX_PRICE) {
+        saveStatus.textContent = `Voer een bedrag tussen €${MIN_PRICE.toFixed(2)} en €${MAX_PRICE.toFixed(2)} in`;
+        saveStatus.className = 'status-msg error';
+        return;
+      }
+
+      // Round to step
+      const rounded = Math.round(val / STEP) * STEP;
+      const finalPrice = Math.max(MIN_PRICE, Math.min(MAX_PRICE, rounded));
+
+      try {
+        localStorage.setItem('oliebollen_price', finalPrice.toFixed(2));
+        saveStatus.textContent = `Prijs opgeslagen: ${formatEuro(finalPrice)}`;
+        saveStatus.className = 'status-msg success';
+        priceInput.value = finalPrice.toFixed(2);
+        commitPrice.textContent = formatEuro(finalPrice).replace('€', '');
+        deployInstructions.hidden = false;
+        saveBtnText.textContent = 'Opgeslagen — Deploy instructies zichtbaar';
+      } catch (e) {
+        saveStatus.textContent = 'Fout bij opslaan (localStorage geblokkeerd?)';
+        saveStatus.className = 'status-msg error';
+      }
+    });
+
+    // ====== LOGOUT ======
+    logoutBtn.addEventListener('click', () => {
+      adminScreen.hidden = true;
+      loginScreen.hidden = false;
+      saveStatus.textContent = '';
+      deployInstructions.hidden = true;
+      saveBtnText.textContent = 'Opslaan & Deploy Instructies';
+      priceInput.value = '1.20';
+    });
+
+    // ====== INIT ======
+    checkLockout();
+    pinInput.focus();
+  </script>
+</body>
+</html>

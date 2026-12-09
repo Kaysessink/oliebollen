@@ -1,0 +1,48 @@
+<!--
+  A5 STALL SIGN (148×210mm) — Print at 100% scale, matte laminate
+
+  QR CODE PLACEMENT:
+  - The white square (65×65mm) at top center is where the QR code goes
+  - Generate QR at qr-code-generator.com with URL: https://kaysessink.github.io/oliebollen/
+  - Print QR separately at 65×65mm and paste/laminate, OR
+  - Replace the <rect id="qr-placeholder"> with actual QR code SVG <image> or <g>
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 210" width="148mm" height="210mm">
+  <!-- Background -->
+  <rect width="148" height="210" fill="#fdfbf7"/>
+
+  <!-- Cut/bleed guides (do not print) -->
+  <!-- <rect x="3" y="3" width="142" height="204" fill="none" stroke="#ff0000" stroke-width="0.5" stroke-dasharray="2,2"/> -->
+
+  <!-- QR CODE PLACEHOLDER (65×65mm) -->
+  <g id="qr-area">
+    <rect id="qr-placeholder" x="41.5" y="15" width="65" height="65" fill="#ffffff" stroke="#1a5f3a" stroke-width="1.5" stroke-dasharray="3,3" rx="3"/>
+    <text x="74" y="50" font-family="system-ui, sans-serif" font-size="7" font-weight="600" fill="#1a5f3a" text-anchor="middle">QR CODE</text>
+    <text x="74" y="56" font-family="system-ui, sans-serif" font-size="5" fill="#999" text-anchor="middle">65×65mm</text>
+    <text x="74" y="74" font-family="system-ui, sans-serif" font-size="4.5" fill="#1a5f3a" text-anchor="middle" font-weight="600">PLAK QR HIER</text>
+  </g>
+
+  <!-- Main Instruction -->
+  <rect x="12" y="88" width="124" height="30" rx="5" fill="#1a5f3a"/>
+  <text x="74" y="107" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">SCAN → KIES AANTAL → BETAAL</text>
+
+  <!-- Sub instruction -->
+  <text x="74" y="126" font-family="system-ui, sans-serif" font-size="9" fill="#4a4a4a" text-anchor="middle">Open je bankapp • Wijs camera naar de code • Druk op "Betaal"</text>
+
+  <!-- Divider -->
+  <line x1="24" y1="134" x2="124" y2="134" stroke="#e8e0d4" stroke-width="1.5"/>
+
+  <!-- Brand -->
+  <text x="74" y="152" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#1a5f3a" text-anchor="middle" letter-spacing="-0.3">Kay's Oliebollen</text>
+  <text x="74" y="166" font-family="system-ui, sans-serif" font-size="11" fill="#4a4a4a" text-anchor="middle">Vers • Warm • Lekker</text>
+
+  <!-- Price -->
+  <rect x="34" y="172" width="80" height="22" rx="4" fill="#1a5f3a"/>
+  <text x="74" y="188" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle" font-variant-numeric="tabular-nums">€1,20 per stuk</text>
+
+  <!-- Banks supported -->
+  <text x="74" y="200" font-family="system-ui, sans-serif" font-size="6.5" fill="#888" text-anchor="middle">Werkt met: ING • Rabobank • ABN AMRO • Bunq • Revolut • Knab • SNS • RegioBank • ASN • Triodos</text>
+
+  <!-- English -->
+  <text x="74" y="206" font-family="system-ui, sans-serif" font-size="6" fill="#aaa" text-anchor="middle">Scan → Choose quantity → Pay in your banking app</text>
+</svg>

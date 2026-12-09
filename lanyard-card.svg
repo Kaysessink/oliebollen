@@ -1,0 +1,26 @@
+<!--
+  LANYARD CARD (85×55mm = credit card size) — Print double-sided, laminate
+
+  QR CODE: 30×30mm centered at top
+  Replace <rect id="qr-placeholder"> with actual QR code
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 85 55" width="85mm" height="55mm">
+  <!-- Background -->
+  <rect width="85" height="55" fill="#fdfbf7"/>
+  <rect x="1.5" y="1.5" width="82" height="52" fill="none" stroke="#e8e0d4" stroke-width="1" rx="3"/>
+
+  <!-- QR CODE PLACEHOLDER (30×30mm) -->
+  <g id="qr-area">
+    <rect id="qr-placeholder" x="27.5" y="3" width="30" height="30" fill="#ffffff" stroke="#1a5f3a" stroke-width="1" stroke-dasharray="2,2" rx="2"/>
+    <text x="42.5" y="21" font-family="system-ui, sans-serif" font-size="5" font-weight="700" fill="#1a5f3a" text-anchor="middle">QR</text>
+  </g>
+
+  <!-- Brand -->
+  <text x="42.5" y="40" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#1a5f3a" text-anchor="middle" letter-spacing="-0.2">Kay's Oliebollen</text>
+
+  <!-- Instruction -->
+  <text x="42.5" y="48" font-family="system-ui, sans-serif" font-size="7" font-weight="600" fill="#1a5f3a" text-anchor="middle">Scan → Betaal → Oliebol</text>
+
+  <!-- Price -->
+  <text x="42.5" y="53" font-family="system-ui, sans-serif" font-size="6" fill="#4a4a4a" text-anchor="middle">€1,20 per stuk</text>
+</svg>

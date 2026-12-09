@@ -1,0 +1,11 @@
+{
+  "url": "https://kaysessink.github.io/oliebollen/",
+  "label": "Kay's Oliebollen - Scan & Betaal",
+  "errorCorrection": "H",
+  "size": 1200,
+  "margin": 4,
+  "color": {
+    "dark": "#1a5f3a",
+    "light": "#ffffff"
+  }
+}

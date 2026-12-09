@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Kay's Oliebollen - Scan, kies aantal, betaal in je bankapp">
+  <meta name="theme-color" content="#1a5f3a">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
+  <title>Kay's Oliebollen - Betaal met je bankapp</title>
+  <style>
+    :root {
+      --green: #1a5f3a;
+      --green-dark: #14472c;
+      --green-light: #2d8a4f;
+      --cream: #fdfbf7;
+      --cream-dark: #f5f0e8;
+      --text: #1a1a1a;
+      --text-light: #4a4a4a;
+      --white: #ffffff;
+      --shadow: 0 4px 12px rgba(0,0,0,0.1);
+      --shadow-press: 0 1px 3px rgba(0,0,0,0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --green: #4ade80;
+        --green-dark: #22c55e;
+        --green-light: #86efac;
+        --cream: #1a1a1a;
+        --cream-dark: #262626;
+        --text: #f5f5f5;
+        --text-light: #d4d4d4;
+        --white: #1e1e1e;
+        --shadow: 0 4px 12px rgba(0,0,0,0.3);
+        --shadow-press: 0 1px 3px rgba(0,0,0,0.4);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    header { text-align: center; margin-bottom: 28px; }
+    .logo {
+      font-size: clamp(28px, 6vw, 40px);
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .tagline {
+      font-size: clamp(16px, 3.5vw, 20px);
+      color: var(--text-light);
+      font-weight: 500;
+    }
+    .price-display {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      border: 2px solid var(--cream-dark);
+    }
+    .price-label {
+      font-size: 15px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .price-value {
+      font-size: clamp(36px, 8vw, 56px);
+      font-weight: 800;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+    .quantity-section {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      border: 2px solid var(--cream-dark);
+    }
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .quantity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .qty-btn {
+      aspect-ratio: 1;
+      min-height: 64px;
+      border: 2px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      background: var(--cream);
+      color: var(--text);
+      font-size: clamp(20px, 4vw, 28px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .qty-btn:hover { background: var(--cream-dark); border-color: var(--green); }
+    .qty-btn:active { transform: scale(0.96); box-shadow: var(--shadow-press); }
+    .qty-btn.selected {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--white);
+    }
+    .qty-btn:focus-visible {
+      outline: 3px solid var(--green-light);
+      outline-offset: 2px;
+    }
+    .custom-qty {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .custom-qty label {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .custom-qty input {
+      flex: 1;
+      min-height: 56px;
+      padding: 0 16px;
+      font-size: 22px;
+      font-weight: 600;
+      border: 2px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      background: var(--cream);
+      color: var(--text);
+      text-align: center;
+      -webkit-appearance: none;
+      appearance: textfield;
+    }
+    .custom-qty input:focus { outline: 3px solid var(--green-light); outline-offset: 2px; border-color: var(--green); }
+    .custom-qty input::-webkit-outer-spin-button,
+    .custom-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .total-section {
+      background: var(--green);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      color: var(--white);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .total-label {
+      font-size: 16px;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .total-value {
+      font-size: clamp(42px, 9vw, 64px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .pay-btn {
+      width: 100%;
+      min-height: 64px;
+      background: var(--green-dark);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius);
+      font-size: clamp(20px, 4vw, 24px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pay-btn:hover { background: var(--green); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(26,95,58,0.3); }
+    .pay-btn:active { transform: translateY(0) scale(0.99); box-shadow: var(--shadow-press); }
+    .pay-btn:focus-visible { outline: 3px solid var(--green-light); outline-offset: 3px; }
+    .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .pay-btn .icon { font-size: 1.2em; line-height: 1; }
+    .info-footer {
+      margin-top: auto;
+      padding-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+    .info-footer p { margin: 4px 0; }
+    .info-footer .banks {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .info-footer .bank-tag {
+      background: var(--white);
+      padding: 3px 10px;
+      border-radius: 100px;
+      border: 1px solid var(--cream-dark);
+      font-weight: 500;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 360px) {
+      .quantity-grid { gap: 10px; }
+      .qty-btn { min-height: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Kay's Oliebollen</div>
+      <div class="tagline">Vers • Warm • Lekker</div>
+    </header>
+
+    <div class="price-display" aria-live="polite">
+      <div class="price-label">Prijs per oliebol</div>
+      <div class="price-value" id="priceDisplay">€1,20</div>
+    </div>
+
+    <section class="quantity-section" aria-labelledby="qty-title">
+      <h2 id="qty-title" class="section-title">Hoeveel oliebollen?</h2>
+      <div class="quantity-grid" role="group" aria-label="Kies aantal oliebollen">
+        <button class="qty-btn" data-qty="1" aria-label="1 oliebol">1</button>
+        <button class="qty-btn" data-qty="2" aria-label="2 oliebollen">2</button>
+        <button class="qty-btn" data-qty="3" aria-label="3 oliebollen">3</button>
+        <button class="qty-btn" data-qty="4" aria-label="4 oliebollen">4</button>
+        <button class="qty-btn" data-qty="5" aria-label="5 oliebollen">5</button>
+        <button class="qty-btn" data-qty="6" aria-label="6 oliebollen">6</button>
+        <button class="qty-btn" data-qty="7" aria-label="7 oliebollen">7</button>
+        <button class="qty-btn" data-qty="8" aria-label="8 oliebollen">8</button>
+        <button class="qty-btn" data-qty="9" aria-label="9 oliebollen">9</button>
+        <button class="qty-btn" data-qty="10" aria-label="10 oliebollen">10</button>
+      </div>
+      <div class="custom-qty">
+        <label for="customQty">Anders:</label>
+        <input type="number" id="customQty" min="1" max="99" step="1" inputmode="numeric" aria-label="Aantal oliebollen" placeholder="Aantal">
+      </div>
+    </section>
+
+    <div class="total-section" aria-live="polite" aria-atomic="true">
+      <div class="total-label">Totaal te betalen</div>
+      <div class="total-value" id="totalDisplay">€1,20</div>
+    </div>
+
+    <button class="pay-btn" id="payBtn" aria-label="Betaal €1,20 met je bankapp">
+      <span class="icon" aria-hidden="true">💶</span>
+      <span id="payBtnText">Betaal €1,20</span>
+    </button>
+
+    <footer class="info-footer">
+      <p>Scan → Kies aantal → Betaal in je bankapp</p>
+      <p>Geen kosten • Geen account nodig • Werkt offline na eerste laad</p>
+      <div class="banks" aria-label="Ondersteunde banken">
+        <span class="bank-tag">ING</span>
+        <span class="bank-tag">Rabobank</span>
+        <span class="bank-tag">ABN AMRO</span>
+        <span class="bank-tag">Bunq</span>
+        <span class="bank-tag">Revolut</span>
+        <span class="bank-tag">Knab</span>
+        <span class="bank-tag">SNS</span>
+        <span class="bank-tag">RegioBank</span>
+        <span class="bank-tag">ASN</span>
+        <span class="bank-tag">Triodos</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ====== CONFIGURATION ======
+    const CONFIG = {
+      iban: 'NL41REVO5533240497',
+      name: 'Kay\'s Oliebollen',
+      description: 'Oliebollen',
+      pricePerItem: 1.20, // Will be overridden by localStorage if admin changed it
+      minPrice: 0.50,
+      maxPrice: 10.00,
+      step: 0.05
+    };
+
+    // Load price from localStorage (set by admin page)
+    try {
+      const storedPrice = localStorage.getItem('oliebollen_price');
+      if (storedPrice) {
+        const parsed = parseFloat(storedPrice);
+        if (!isNaN(parsed) && parsed >= CONFIG.minPrice && parsed <= CONFIG.maxPrice) {
+          CONFIG.pricePerItem = parsed;
+        }
+      }
+    } catch (e) { /* ignore localStorage errors */ }
+
+    // ====== STATE ======
+    let selectedQty = 1;
+
+    // ====== DOM ELEMENTS ======
+    const priceDisplay = document.getElementById('priceDisplay');
+    const totalDisplay = document.getElementById('totalDisplay');
+    const payBtn = document.getElementById('payBtn');
+    const payBtnText = document.getElementById('payBtnText');
+    const qtyButtons = document.querySelectorAll('.qty-btn[data-qty]');
+    const customQtyInput = document.getElementById('customQty');
+
+    // ====== INIT ======
+    function formatEuro(amount) {
+      return '€' + amount.toFixed(2).replace('.', ',');
+    }
+
+    function updateDisplays() {
+      priceDisplay.textContent = formatEuro(CONFIG.pricePerItem);
+      const total = CONFIG.pricePerItem * selectedQty;
+      totalDisplay.textContent = formatEuro(total);
+      payBtnText.textContent = 'Betaal ' + formatEuro(total);
+      payBtn.setAttribute('aria-label', 'Betaal ' + formatEuro(total) + ' met je bankapp');
+    }
+
+    function setQty(qty) {
+      selectedQty = Math.max(1, Math.min(99, Math.floor(qty)));
+      qtyButtons.forEach(btn => {
+        const btnQty = parseInt(btn.dataset.qty, 10);
+        btn.classList.toggle('selected', btnQty === selectedQty);
+      });
+      customQtyInput.value = '';
+      updateDisplays();
+    }
+
+    // ====== EVENT LISTENERS ======
+    qtyButtons.forEach(btn => {
+      btn.addEventListener('click', () => setQty(parseInt(btn.dataset.qty, 10)));
+    });
+
+    customQtyInput.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val === '') return;
+      const qty = parseInt(val, 10);
+      if (!isNaN(qty) && qty >= 1 && qty <= 99) {
+        setQty(qty);
+        qtyButtons.forEach(btn => btn.classList.remove('selected'));
+      }
+    });
+
+    customQtyInput.addEventListener('blur', () => {
+      if (customQtyInput.value.trim() === '') {
+        customQtyInput.value = selectedQty;
+      }
+    });
+
+    // ====== DEEP LINK GENERATION ======
+    function buildDeepLinks(amount, description) {
+      const iban = CONFIG.iban.replace(/\s/g, '');
+      const desc = encodeURIComponent(description);
+      const amt = amount.toFixed(2);
+      const amtCents = Math.round(amount * 100);
+
+      return {
+        // ING: intent://scan/#Intent;scheme=ing;action=nl.ing.mobile.banking.payment.PaymentActivity;S.iban=...;S.amount=...;S.description=...;end
+        ing: `intent://scan/#Intent;scheme=ing;action=nl.ing.mobile.banking.payment.PaymentActivity;S.iban=${iban};S.amount=${amt};S.description=${desc};end`,
+
+        // Rabobank: rabobank://payment?iban=...&amount=...&description=...
+        rabobank: `rabobank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
+
+        // ABN AMRO: abnamro://payment?iban=...&amount=...&description=...
+        abnamro: `abnamro://payment?iban=${iban}&amount=${amt}&description=${desc}`,
+
+        // Bunq: bunq://pay?iban=...&amount=...&description=... (amount in cents)
+        bunq: `bunq://pay?iban=${iban}&amount=${amtCents}&description=${desc}`,
+
+        // Revolut: revolut://pay?iban=...&amount=...&description=...
+        revolut: `revolut://pay?iban=${iban}&amount=${amt}&description=${desc}`,
+
+        // Knab: knab://payment?iban=...&amount=...&description=...
+        knab: `knab://payment?iban=${iban}&amount=${amt}&description=${desc}`,
+
+        // SNS: snsbank://payment?iban=...&amount=...&description=...
+        sns: `snsbank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
+
+        // RegioBank: regiobank://payment?iban=...&amount=...&description=...
+        regiobank: `regiobank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
+
+        // ASN: asnbank://payment?iban=...&amount=...&description=...
+        asn: `asnbank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
+
+        // Triodos: triodos://payment?iban=...&amount=...&description=...
+        triodos: `triodos://payment?iban=${iban}&amount=${amt}&description=${desc}`,
+
+        // Universal fallback: https://betaal.link/iban/.../amount/.../description/...
+        universal: `https://betaal.link/iban/${iban}/amount/${amt}/description/${desc}`
+      };
+    }
+
+    function tryDeepLink(url) {
+      return new Promise((resolve) => {
+        const start = Date.now();
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = url;
+        document.body.appendChild(iframe);
+
+        // If we return quickly, the app didn't open
+        setTimeout(() => {
+          document.body.removeChild(iframe);
+          // If less than 500ms passed, likely no app handled it
+          resolve(Date.now() - start > 500);
+        }, 800);
+      });
+    }
+
+    async function openBankingApp(amount, description) {
+      const links = buildDeepLinks(amount, description);
+
+      // Try known bank schemes first (order: most popular in NL)
+      const schemes = [
+        'ing', 'rabobank', 'abnamro', 'bunq', 'revolut',
+        'knab', 'sns', 'regiobank', 'asn', 'triodos'
+      ];
+
+      for (const scheme of schemes) {
+        if (links[scheme]) {
+          const opened = await tryDeepLink(links[scheme]);
+          if (opened) return true;
+        }
+      }
+
+      // Fallback to universal web link
+      window.location.href = links.universal;
+      return true;
+    }
+
+    // ====== PAY BUTTON HANDLER ======
+    payBtn.addEventListener('click', async () => {
+      const amount = CONFIG.pricePerItem * selectedQty;
+      const description = `${selectedQty} ${selectedQty === 1 ? 'oliebol' : 'oliebollen'} @ ${formatEuro(CONFIG.pricePerItem)}`;
+
+      payBtn.disabled = true;
+      payBtnText.textContent = 'Openen bankapp...';
+
+      try {
+        await openBankingApp(amount, description);
+      } catch (e) {
+        // Fallback already handled in openBankingApp
+      } finally {
+        setTimeout(() => {
+          payBtn.disabled = false;
+          updateDisplays();
+        }, 1500);
+      }
+    });
+
+    // ====== INITIALIZE ======
+    updateDisplays();
+    setQty(1);
+
+    // Service Worker registration for offline support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => { /* ignore */ });
+      });
+    }
+  </script>
+</body>
+</html>

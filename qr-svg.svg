@@ -1,0 +1,26 @@
+<!--
+  QR CODE PLACEHOLDER — REPLACE WITH REAL QR CODE
+
+  Generate at: https://www.qr-code-generator.com/ or https://qr-code-styling.com/
+
+  Settings:
+  - Content: https://kaysessink.github.io/oliebollen/
+  - Error Correction: High (H)
+  - Size: 1200×1200px (logical)
+  - Margin: 4 modules
+  - Dark color: #1a5f3a
+  - Light color: #ffffff
+  - Format: SVG (vector) or PNG (1200px minimum)
+
+  After generating, replace this entire file with the real QR code SVG.
+  Or insert the QR code into the print layouts below.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+  <!-- Placeholder - replace with real QR code -->
+  <rect width="1200" height="1200" fill="#ffffff"/>
+  <rect x="100" y="100" width="1000" height="1000" fill="none" stroke="#1a5f3a" stroke-width="4" stroke-dasharray="20,20"/>
+  <text x="600" y="550" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="#1a5f3a" text-anchor="middle">QR CODE</text>
+  <text x="600" y="620" font-family="system-ui, sans-serif" font-size="32" fill="#666" text-anchor="middle">Generate at qr-code-generator.com</text>
+  <text x="600" y="670" font-family="system-ui, sans-serif" font-size="28" fill="#999" text-anchor="middle">URL: kaysessink.github.io/oliebollen/</text>
+  <text x="600" y="730" font-family="system-ui, sans-serif" font-size="24" fill="#999" text-anchor="middle">Error Correction: H  •  Margin: 4</text>
+</svg>
