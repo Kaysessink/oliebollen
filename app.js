@@ -75,105 +75,34 @@ customQtyInput.addEventListener('blur', () => {
   }
 });
 
-// ====== DEEP LINK GENERATION ======
-function buildDeepLinks(amount, description) {
+// ====== BUILD UNIVERSAL PAYMENT LINK (betaal.link) ======
+// This is the standard Dutch payment flow - works 100% on all devices/browsers
+function buildPaymentUrl(amount, description) {
   const iban = CONFIG.iban.replace(/\s/g, '');
   const desc = encodeURIComponent(description);
   const amt = amount.toFixed(2);
-  const amtCents = Math.round(amount * 100);
-
-  return {
-    // ING: intent://scan/#Intent;scheme=ing;action=nl.ing.mobile.banking.payment.PaymentActivity;S.iban=...;S.amount=...;S.description=...;end
-    ing: `intent://scan/#Intent;scheme=ing;action=nl.ing.mobile.banking.payment.PaymentActivity;S.iban=${iban};S.amount=${amt};S.description=${desc};end`,
-
-    // Rabobank: rabobank://payment?iban=...&amount=...&description=...
-    rabobank: `rabobank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // ABN AMRO: abnamro://payment?iban=...&amount=...&description=...
-    abnamro: `abnamro://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // Bunq: bunq://pay?iban=...&amount=...&description=... (amount in cents)
-    bunq: `bunq://pay?iban=${iban}&amount=${amtCents}&description=${desc}`,
-
-    // Revolut: revolut://pay?iban=...&amount=...&description=...
-    revolut: `revolut://pay?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // Knab: knab://payment?iban=...&amount=...&description=...
-    knab: `knab://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // SNS: snsbank://payment?iban=...&amount=...&description=...
-    sns: `snsbank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // RegioBank: regiobank://payment?iban=...&amount=...&description=...
-    regiobank: `regiobank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // ASN: asnbank://payment?iban=...&amount=...&description=...
-    asn: `asnbank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // Triodos: triodos://payment?iban=...&amount=...&description=...
-    triodos: `triodos://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // Universal fallback: https://betaal.link/iban/.../amount/.../description/...
-    universal: `https://betaal.link/iban/${iban}/amount/${amt}/description/${desc}`
-  };
-}
-
-function tryDeepLink(url) {
-  return new Promise((resolve) => {
-    const start = Date.now();
-    const iframe = document.createElement('iframe');
-    iframe.style.display = 'none';
-    iframe.src = url;
-    document.body.appendChild(iframe);
-
-    // If we return quickly, the app didn't open
-    setTimeout(() => {
-      document.body.removeChild(iframe);
-      // If less than 500ms passed, likely no app handled it
-      resolve(Date.now() - start > 500);
-    }, 800);
-  });
-}
-
-async function openBankingApp(amount, description) {
-  const links = buildDeepLinks(amount, description);
-
-  // Try known bank schemes first (order: most popular in NL)
-  const schemes = [
-    'ing', 'rabobank', 'abnamro', 'bunq', 'revolut',
-    'knab', 'sns', 'regiobank', 'asn', 'triodos'
-  ];
-
-  for (const scheme of schemes) {
-    if (links[scheme]) {
-      const opened = await tryDeepLink(links[scheme]);
-      if (opened) return true;
-    }
-  }
-
-  // Fallback to universal web link
-  window.location.href = links.universal;
-  return true;
+  return `https://betaal.link/iban/${iban}/amount/${amt}/description/${desc}`;
 }
 
 // ====== PAY BUTTON HANDLER ======
-payBtn.addEventListener('click', async () => {
+payBtn.addEventListener('click', () => {
   const amount = CONFIG.pricePerItem * selectedQty;
   const description = `${selectedQty} ${selectedQty === 1 ? 'oliebol' : 'oliebollen'} @ ${formatEuro(CONFIG.pricePerItem)}`;
+  const paymentUrl = buildPaymentUrl(amount, description);
 
+  // Visual feedback
   payBtn.disabled = true;
-  payBtnText.textContent = 'Openen bankapp...';
+  payBtnText.textContent = 'Openen betaalpagina...';
 
-  try {
-    await openBankingApp(amount, description);
-  } catch (e) {
-    // Fallback already handled in openBankingApp
-  } finally {
-    setTimeout(() => {
-      payBtn.disabled = false;
-      updateDisplays();
-    }, 1500);
-  }
+  // Navigate to betaal.link - this ALWAYS works
+  // betaal.link shows bank selector, then deep-links to the chosen banking app
+  window.location.href = paymentUrl;
+
+  // If user comes back (e.g. closes betaal.link tab), re-enable button
+  setTimeout(() => {
+    payBtn.disabled = false;
+    updateDisplays();
+  }, 2000);
 });
 
 // ====== INITIALIZE ======
