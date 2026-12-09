@@ -3,13 +3,12 @@ const CONFIG = {
   iban: 'NL41REVO5533240497',
   name: "Kay's Oliebollen",
   description: 'Oliebollen',
-  pricePerItem: 1.20, // Will be overridden by localStorage if admin changed it
+  pricePerItem: 1.20,
   minPrice: 0.50,
   maxPrice: 10.00,
   step: 0.05
 };
 
-// Load price from localStorage (set by admin page)
 try {
   const storedPrice = localStorage.getItem('oliebollen_price');
   if (storedPrice) {
@@ -18,7 +17,7 @@ try {
       CONFIG.pricePerItem = parsed;
     }
   }
-} catch (e) { /* ignore localStorage errors */ }
+} catch (e) { }
 
 // ====== STATE ======
 let selectedQty = 1;
@@ -31,7 +30,7 @@ const payBtnText = document.getElementById('payBtnText');
 const qtyButtons = document.querySelectorAll('.qty-btn[data-qty]');
 const customQtyInput = document.getElementById('customQty');
 
-// ====== INIT ======
+// ====== UTILS ======
 function formatEuro(amount) {
   return '€' + amount.toFixed(2).replace('.', ',');
 }
@@ -52,6 +51,180 @@ function setQty(qty) {
   });
   customQtyInput.value = '';
   updateDisplays();
+}
+
+// ====== EPC QR CODE GENERATION ======
+function buildEPCQRData(amount, description) {
+  const iban = CONFIG.iban.replace(/\s/g, '');
+  const amountStr = amount.toFixed(2).replace('.', ',');
+  const bic = 'REVONL21'; // Revolut BIC
+
+  // EPC QR Code format (SEPA Credit Transfer)
+  // BCD (Belgian Mobile ID) / EPC standard
+  const lines = [
+    'BCD',                    // Service tag
+    '001',                    // Version
+    '1',                      // Character set (1 = UTF-8)
+    'SCT',                    // SEPA Credit Transfer
+    CONFIG.name,              // Beneficiary name
+    iban,                     // IBAN
+    amountStr,                // Amount in EUR (comma decimal)
+    '',                       // Purpose (empty)
+    description,              // Remittance information
+    '', '', '', '', '', '', '', '', '' // Reserved fields
+  ];
+  return lines.join('\n');
+}
+
+function generateQRCode(data) {
+  // Use a simple QR code generator via Google Chart API (reliable, no auth)
+  // Or use a lightweight JS library - but for simplicity and reliability:
+  const encoded = encodeURIComponent(data);
+  return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=H&data=${encoded}`;
+}
+
+// ====== MODAL FOR PAYMENT ======
+function showPaymentModal(amount, description) {
+  const qrData = buildEPCQRData(amount, description);
+  const qrUrl = generateQRCode(qrData);
+  const iban = CONFIG.iban.replace(/\s/g, '');
+  const ibanFormatted = iban.replace(/(.{4})/g, '$1 ').trim();
+  const amountStr = formatEuro(amount);
+
+  // Remove existing modal
+  const existing = document.getElementById('paymentModal');
+  if (existing) existing.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'paymentModal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'modalTitle');
+  modal.innerHTML = `
+    <div class="modal-overlay" onclick="closePaymentModal()"></div>
+    <div class="modal-content">
+      <header class="modal-header">
+        <h2 id="modalTitle">Betaal ${amountStr}</h2>
+        <button class="modal-close" onclick="closePaymentModal()" aria-label="Sluiten">✕</button>
+      </header>
+      <div class="modal-body">
+        <p class="modal-instruction">Open je bankapp → <strong>Scan QR-code</strong> of kopieer de gegevens</p>
+
+        <div class="qr-container">
+          <img src="${qrUrl}" alt="QR-code voor betaling van ${amountStr}" class="qr-image" onerror="this.onerror=null; this.src='https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=H&data=${encodeURIComponent('BCD\n001\n1\nSCT\nKay\\'s Oliebollen\nNL41REVO5533240497\n' + amount.toFixed(2).replace('.', ',') + '\n\n' + description)}'">
+        </div>
+
+        <div class="payment-details">
+          <div class="detail-row">
+            <span class="detail-label">IBAN</span>
+            <span class="detail-value iban-value" id="modalIban">${ibanFormatted}</span>
+            <button class="copy-btn" onclick="copyToClipboard('${iban}', 'IBAN gekopieerd')">Kopiëren</button>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Bedrag</span>
+            <span class="detail-value" id="modalAmount">${amountStr}</span>
+            <button class="copy-btn" onclick="copyToClipboard('${amount.toFixed(2)}', 'Bedrag gekopieerd')">Kopiëren</button>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Naam</span>
+            <span class="detail-value">${CONFIG.name}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Omschrijving</span>
+            <span class="detail-value">${description}</span>
+            <button class="copy-btn" onclick="copyToClipboard('${description}', 'Omschrijving gekopieerd')">Kopiëren</button>
+          </div>
+        </div>
+
+        <p class="modal-note">Werkt in alle Nederlandse bankapps: ING, Rabobank, ABN AMRO, Bunq, Revolut, Knab, SNS, RegioBank, ASN, Triodos, en meer.</p>
+      </div>
+    </div>
+  `;
+
+  // Add styles if not present
+  if (!document.getElementById('modalStyles')) {
+    const styles = document.createElement('style');
+    styles.id = 'modalStyles';
+    styles.textContent = `
+      #paymentModal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; font-family: inherit; }
+      .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+      .modal-content { position: relative; background: var(--white); border-radius: var(--radius); max-width: 380px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.2); animation: modalIn 0.2s ease; overflow: hidden; border: 2px solid var(--cream-dark); }
+      @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+      .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--cream-dark); }
+      .modal-header h2 { font-size: 20px; font-weight: 700; color: var(--green); }
+      .modal-close { background: none; border: none; font-size: 24px; color: var(--text-light); cursor: pointer; padding: 4px; line-height: 1; }
+      .modal-body { padding: 20px; }
+      .modal-instruction { font-size: 15px; color: var(--text); margin-bottom: 16px; text-align: center; line-height: 1.5; }
+      .qr-container { text-align: center; margin: 16px 0; }
+      .qr-image { max-width: 100%; height: auto; border-radius: 12px; border: 2px solid var(--cream-dark); background: white; }
+      .payment-details { background: var(--cream); border-radius: var(--radius-sm); padding: 16px; }
+      .detail-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--cream-dark); }
+      .detail-row:last-child { border-bottom: none; }
+      .detail-label { font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; min-width: 80px; flex-shrink: 0; }
+      .detail-value { flex: 1; font-size: 15px; font-weight: 600; color: var(--text); word-break: break-all; }
+      .iban-value { font-family: monospace; letter-spacing: 0.5px; }
+      .copy-btn { background: var(--green); color: white; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background 0.1s; }
+      .copy-btn:hover { background: var(--green-dark); }
+      .copy-btn:active { transform: scale(0.97); }
+      .modal-note { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 16px; line-height: 1.5; }
+    `;
+    document.head.appendChild(styles);
+  }
+
+  document.body.appendChild(modal);
+  document.body.style.overflow = 'hidden';
+
+  // Focus trap
+  const closeBtn = modal.querySelector('.modal-close');
+  closeBtn.focus();
+
+  // ESC to close
+  function onKeyDown(e) {
+    if (e.key === 'Escape') closePaymentModal();
+  }
+  document.addEventListener('keydown', onKeyDown);
+  modal.dataset.listener = 'true';
+}
+
+function closePaymentModal() {
+  const modal = document.getElementById('paymentModal');
+  if (modal) {
+    modal.remove();
+    document.body.style.overflow = '';
+  }
+  document.removeEventListener('keydown', onKeyDown);
+}
+
+function copyToClipboard(text, successMsg) {
+  navigator.clipboard.writeText(text).then(() => {
+    // Show toast
+    showToast(successMsg);
+  }).catch(() => {
+    showToast('Kopiëren mislukt');
+  });
+}
+
+function showToast(message) {
+  const existing = document.getElementById('toast');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.id = 'toast';
+  toast.textContent = message;
+  toast.style.cssText = `
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: white; padding: 12px 24px;
+    border-radius: 100px; font-size: 14px; font-weight: 600;
+    box-shadow: var(--shadow); z-index: 1100; animation: toastIn 0.2s ease;
+  `;
+  if (!document.getElementById('toastStyles')) {
+    const s = document.createElement('style');
+    s.id = 'toastStyles';
+    s.textContent = `@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }`;
+    document.head.appendChild(s);
+  }
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
 }
 
 // ====== EVENT LISTENERS ======
@@ -75,143 +248,22 @@ customQtyInput.addEventListener('blur', () => {
   }
 });
 
-// ====== BUILD DEEP LINKS ======
-function buildDeepLinks(amount, description) {
-  const iban = CONFIG.iban.replace(/\s/g, '');
-  const desc = encodeURIComponent(description);
-  const amt = amount.toFixed(2);
-  const amtCents = Math.round(amount * 100);
-
-  return {
-    // ING (Android): intent://scan/#Intent;scheme=ing;action=nl.ing.mobile.banking.payment.PaymentActivity;S.iban=...;S.amount=...;S.description=...;end
-    ing: `intent://scan/#Intent;scheme=ing;action=nl.ing.mobile.banking.payment.PaymentActivity;S.iban=${iban};S.amount=${amt};S.description=${desc};end`,
-
-    // Rabobank: rabobank://payment?iban=...&amount=...&description=...
-    rabobank: `rabobank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // ABN AMRO: abnamro://payment?iban=...&amount=...&description=...
-    abnamro: `abnamro://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // Bunq: bunq://pay?iban=...&amount=...&description=... (amount in cents)
-    bunq: `bunq://pay?iban=${iban}&amount=${amtCents}&description=${desc}`,
-
-    // Revolut: revolut://pay?iban=...&amount=...&description=...
-    revolut: `revolut://pay?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // Knab: knab://payment?iban=...&amount=...&description=...
-    knab: `knab://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // SNS: snsbank://payment?iban=...&amount=...&description=...
-    sns: `snsbank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // RegioBank: regiobank://payment?iban=...&amount=...&description=...
-    regiobank: `regiobank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // ASN: asnbank://payment?iban=...&amount=...&description=...
-    asn: `asnbank://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // Triodos: triodos://payment?iban=...&amount=...&description=...
-    triodos: `triodos://payment?iban=${iban}&amount=${amt}&description=${desc}`,
-
-    // Universal web fallback - shows payment details for manual entry
-    universal: `data:text/html,${encodeURIComponent(buildPaymentPage(amount, description))}`
-  };
-}
-
-// Build a self-contained payment details page (data: URL - works offline)
-function buildPaymentPage(amount, description) {
-  const iban = CONFIG.iban.replace(/\s/g, '');
-  const ibanFormatted = iban.replace(/(.{4})/g, '$1 ').trim();
-  const amountStr = formatEuro(amount);
-  return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Betalen - ${CONFIG.name}</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif}
-body{background:#fdfbf7;color:#1a1a1a;min-height:100vh;padding:20px;display:flex;flex-direction:column;align-items:center}
-.card{background:#fff;border-radius:16px;padding:24px;max-width:400px;width:100%;box-shadow:0 4px 12px rgba(0,0,0,.1);border:2px solid #f5f0e8}
-h1{color:#1a5f3a;font-size:24px;margin-bottom:4px;text-align:center}
-.subtitle{color:#666;font-size:14px;text-align:center;margin-bottom:24px}
-.detail{background:#fdfbf7;border:1px solid #f5f0e8;border-radius:12px;padding:16px;margin:12px 0}
-.detail-label{font-size:12px;color:#666;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
-.detail-value{font-size:18px;font-weight:700;color:#1a1a1a;word-break:break-all}
-.iban-value{font-family:monospace;font-size:16px;letter-spacing:.5px}
-.btn{width:100%;padding:16px;border:none;border-radius:12px;font-size:18px;font-weight:700;cursor:pointer;margin-top:8px}
-.btn-primary{background:#1a5f3a;color:#fff}
-.btn-secondary{background:#f5f0e8;color:#1a5f3a;border:1px solid #1a5f3a}
-.btn:active{transform:scale(.98)}
-.note{font-size:13px;color:#666;text-align:center;margin-top:16px;line-height:1.5}
-</style></head><body>
-<div class="card">
-<h1>${CONFIG.name}</h1>
-<p class="subtitle">Betaaldetails voor handmatige invoer</p>
-<div class="detail"><div class="detail-label">Bedrag</div><div class="detail-value">${amountStr}</div></div>
-<div class="detail"><div class="detail-label">IBAN</div><div class="detail-value iban-value" id="ibanDisplay">${ibanFormatted}</div></div>
-<div class="detail"><div class="detail-label">Naam</div><div class="detail-value">${CONFIG.name}</div></div>
-<div class="detail"><div class="detail-label">Omschrijving</div><div class="detail-value">${description}</div></div>
-<button class="btn btn-primary" onclick="copyText('${iban}')">IBAN kopiëren</button>
-<button class="btn btn-secondary" onclick="copyText('${amountStr.replace('€','').replace(',','.')}')">Bedrag kopiëren</button>
-<button class="btn btn-secondary" onclick="copyText('${description}')">Omschrijving kopiëren</button>
-<p class="note">Open je bankapp → Nieuwe overschrijving → Plak gegevens → Bevestig</p>
-</div>
-<script>
-function copyText(text){
-  navigator.clipboard.writeText(text).then(()=>{
-    alert('Gekopieerd: '+text);
-  });
-}
-</script></body></html>`;
-}
-
-// ====== PAY BUTTON HANDLER ======
 payBtn.addEventListener('click', () => {
   const amount = CONFIG.pricePerItem * selectedQty;
   const description = `${selectedQty} ${selectedQty === 1 ? 'oliebol' : 'oliebollen'} @ ${formatEuro(CONFIG.pricePerItem)}`;
-  const links = buildDeepLinks(amount, description);
-
-  // Visual feedback
-  payBtn.disabled = true;
-  payBtnText.textContent = 'Openen bankapp...';
-
-  // Try direct deep link first (works on many Android devices)
-  // We try the most popular banks first
-  const schemes = [
-    { key: 'ing', label: 'ING' },
-    { key: 'rabobank', label: 'Rabobank' },
-    { key: 'abnamro', label: 'ABN AMRO' },
-    { key: 'bunq', label: 'Bunq' },
-    { key: 'revolut', label: 'Revolut' }
-  ];
-
-  let tried = false;
-
-  for (const { key, label } of schemes) {
-    if (links[key]) {
-      tried = true;
-      // Try direct navigation - this works on Android for many banks
-      window.location.href = links[key];
-      break;
-    }
-  }
-
-  // If no direct link tried (iOS) or as fallback, show payment details page
-  setTimeout(() => {
-    if (payBtn.disabled) { // Still disabled = deep link didn't take user away
-      // Show the payment details page
-      window.location.href = links.universal;
-    }
-    payBtn.disabled = false;
-    updateDisplays();
-  }, 1500);
+  showPaymentModal(amount, description);
 });
 
 // ====== INITIALIZE ======
 updateDisplays();
 setQty(1);
 
-// Service Worker registration for offline support
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => { /* ignore */ });
+    navigator.serviceWorker.register('/sw.js').catch(() => { });
   });
 }
+
+// Expose for inline onclick
+window.closePaymentModal = closePaymentModal;
+window.copyToClipboard = copyToClipboard;
