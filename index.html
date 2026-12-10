@@ -56,69 +56,111 @@
       display: flex;
       flex-direction: column;
     }
-    header { text-align: center; margin-bottom: 28px; }
-    .logo {
-      font-size: clamp(28px, 6vw, 40px);
+
+    /* Main title */
+    .main-title {
+      text-align: center;
+      font-size: clamp(32px, 7vw, 44px);
       font-weight: 800;
       color: var(--green);
       letter-spacing: -0.5px;
-      margin-bottom: 4px;
-    }
-    .tagline {
-      font-size: clamp(16px, 3.5vw, 20px);
-      color: var(--text-light);
-      font-weight: 500;
-    }
-    .price-display {
-      background: var(--white);
-      border-radius: var(--radius);
-      padding: 20px;
-      text-align: center;
-      box-shadow: var(--shadow);
       margin-bottom: 24px;
-      border: 2px solid var(--cream-dark);
     }
-    .price-label {
-      font-size: 15px;
-      color: var(--text-light);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 6px;
-    }
-    .price-value {
-      font-size: clamp(36px, 8vw, 56px);
-      font-weight: 800;
-      color: var(--green);
-      font-variant-numeric: tabular-nums;
-    }
-    .quantity-section {
+
+    /* Order summary card */
+    .order-summary {
       background: var(--white);
       border-radius: var(--radius);
       padding: 24px;
       box-shadow: var(--shadow);
-      margin-bottom: 20px;
       border: 2px solid var(--cream-dark);
+      margin-bottom: 20px;
     }
-    .section-title {
-      font-size: 19px;
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--cream-dark);
+      font-size: clamp(17px, 3.5vw, 20px);
+    }
+    .summary-row:last-of-type {
+      border-bottom: none;
       font-weight: 700;
-      margin-bottom: 16px;
-      color: var(--text);
+      font-size: clamp(20px, 4vw, 24px);
+      color: var(--green);
     }
-    .quantity-grid {
+    .summary-label {
+      color: var(--text-light);
+      font-weight: 500;
+    }
+    .summary-value {
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-row.total .summary-value {
+      color: var(--green);
+    }
+
+    /* QR section */
+    .qr-section {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .qr-instruction {
+      font-size: clamp(16px, 3vw, 18px);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .qr-image {
+      width: 180px;
+      height: 180px;
+      border-radius: 12px;
+      border: 2px solid var(--cream-dark);
+      background: white;
+      box-shadow: var(--shadow);
+    }
+    .qr-image:empty, .qr-image[src=""] {
+      display: none;
+    }
+
+    /* Controls section (below QR, hidden when showing customer) */
+    .controls-section {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--cream-dark);
+      margin-top: auto;
+    }
+    .control-group {
+      margin-bottom: 20px;
+    }
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+    .control-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .btn-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 10px;
     }
-    .qty-btn {
+    .control-btn {
       aspect-ratio: 1;
-      min-height: 64px;
+      min-height: 56px;
       border: 2px solid var(--cream-dark);
       border-radius: var(--radius-sm);
       background: var(--cream);
       color: var(--text);
-      font-size: clamp(20px, 4vw, 28px);
+      font-size: clamp(18px, 3.5vw, 24px);
       font-weight: 700;
       cursor: pointer;
       transition: all 0.1s ease;
@@ -127,30 +169,46 @@
       justify-content: center;
       -webkit-tap-highlight-color: transparent;
     }
-    .qty-btn:hover { background: var(--cream-dark); border-color: var(--green); }
-    .qty-btn:active { transform: scale(0.96); box-shadow: var(--shadow-press); }
-    .qty-btn.selected {
+    .control-btn:hover { background: var(--cream-dark); border-color: var(--green); }
+    .control-btn:active { transform: scale(0.96); box-shadow: var(--shadow-press); }
+    .control-btn.selected {
       background: var(--green);
       border-color: var(--green);
       color: var(--white);
     }
-    .qty-btn:focus-visible {
+    .control-btn:focus-visible {
       outline: 3px solid var(--green-light);
       outline-offset: 2px;
     }
-    .custom-qty {
-      display: flex;
-      gap: 12px;
-      align-items: center;
+    .price-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
-    .custom-qty label {
-      font-size: 16px;
-      font-weight: 600;
+    .price-btn {
+      min-height: 56px;
+      border: 2px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      background: var(--cream);
       color: var(--text);
-      white-space: nowrap;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.1s ease;
     }
-    .custom-qty input {
-      flex: 1;
+    .price-btn:hover { background: var(--cream-dark); border-color: var(--green); }
+    .price-btn:active { transform: scale(0.98); }
+    .price-btn.selected {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--white);
+    }
+    .price-btn:focus-visible {
+      outline: 3px solid var(--green-light);
+      outline-offset: 2px;
+    }
+    .custom-input {
+      width: 100%;
       min-height: 56px;
       padding: 0 16px;
       font-size: 22px;
@@ -163,168 +221,91 @@
       -webkit-appearance: none;
       appearance: textfield;
     }
-    .custom-qty input:focus { outline: 3px solid var(--green-light); outline-offset: 2px; border-color: var(--green); }
-    .custom-qty input::-webkit-outer-spin-button,
-    .custom-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .price-btn.selected { background: var(--green); border-color: var(--green); color: var(--white); }
-    .price-btn:hover { background: var(--cream-dark); border-color: var(--green); }
-    .price-btn:active { transform: scale(0.98); }
-    .price-btn:focus-visible { outline: 3px solid var(--green-light); outline-offset: 2px; }
-    .total-section {
-      background: var(--green);
-      border-radius: var(--radius);
-      padding: 24px;
-      text-align: center;
-      color: var(--white);
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
+    .custom-input:focus { outline: 3px solid var(--green-light); outline-offset: 2px; border-color: var(--green); }
+    .custom-input::-webkit-outer-spin-button,
+    .custom-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* Hide controls when showing customer */
+    .showing-customer .controls-section {
+      display: none;
     }
-    .total-label {
-      font-size: 16px;
-      font-weight: 600;
-      opacity: 0.9;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .total-value {
-      font-size: clamp(42px, 9vw, 64px);
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-    }
-    .pay-btn {
+    .toggle-controls {
       width: 100%;
-      min-height: 64px;
-      background: var(--green-dark);
-      color: var(--white);
+      margin-top: 16px;
+      padding: 14px;
+      background: var(--green);
+      color: white;
       border: none;
-      border-radius: var(--radius);
-      font-size: clamp(20px, 4vw, 24px);
+      border-radius: var(--radius-sm);
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.1s ease;
-      box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      -webkit-tap-highlight-color: transparent;
+      transition: background 0.1s;
     }
-    .pay-btn:hover { background: var(--green); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(26,95,58,0.3); }
-    .pay-btn:active { transform: translateY(0) scale(0.99); box-shadow: var(--shadow-press); }
-    .pay-btn:focus-visible { outline: 3px solid var(--green-light); outline-offset: 3px; }
-    .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-    .pay-btn .icon { font-size: 1.2em; line-height: 1; }
-    .info-footer {
-      margin-top: auto;
-      padding-top: 20px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-light);
-      line-height: 1.6;
-    }
-    .info-footer p { margin: 4px 0; }
-    .info-footer .banks {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px 12px;
-      margin-top: 8px;
-      font-size: 12px;
-    }
-    .info-footer .bank-tag {
-      background: var(--white);
-      padding: 3px 10px;
-      border-radius: 100px;
-      border: 1px solid var(--cream-dark);
-      font-weight: 500;
-    }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .toggle-controls:hover { background: var(--green-dark); }
+    .toggle-controls:active { transform: scale(0.99); }
+
     @media (max-width: 360px) {
-      .quantity-grid { gap: 10px; }
-      .qty-btn { min-height: 56px; }
+      .btn-grid { gap: 8px; }
+      .control-btn { min-height: 50px; }
+      .qr-image { width: 160px; height: 160px; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <div class="logo">Kay's Oliebollen</div>
-      <div class="tagline">Vers • Warm • Lekker</div>
-    </header>
+    <!-- Title -->
+    <h1 class="main-title">Kay's Oliebollen</h1>
 
-    <div class="price-display" aria-live="polite">
-      <div class="price-label">Prijs per oliebol</div>
-      <div class="price-value" id="priceDisplay">€1,20</div>
+    <!-- Order Summary -->
+    <div class="order-summary" aria-live="polite">
+      <div class="summary-row">
+        <span class="summary-label">Prijs per oliebol</span>
+        <span class="summary-value" id="summaryPrice">€1,20</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Aantal oliebollen</span>
+        <span class="summary-value" id="summaryQty">1</span>
+      </div>
+      <div class="summary-row total">
+        <span class="summary-label">Totaal te betalen</span>
+        <span class="summary-value" id="summaryTotal">€1,20</span>
+      </div>
     </div>
 
-    <section class="price-selector" aria-labelledby="price-title" style="margin-bottom:20px;">
-      <h2 id="price-title" class="section-title" style="text-align:center;margin-bottom:12px;">Kies prijs</h2>
-      <div style="display:flex;gap:12px;justify-content:center;">
-        <button class="price-btn" data-price="1.10" style="flex:1;min-height:56px;border:2px solid var(--cream-dark);border-radius:var(--radius-sm);background:var(--cream);color:var(--text);font-size:24px;font-weight:700;cursor:pointer;transition:all 0.1s;">
-          €1,10
-        </button>
-        <button class="price-btn" data-price="1.20" style="flex:1;min-height:56px;border:2px solid var(--cream-dark);border-radius:var(--radius-sm);background:var(--cream);color:var(--text);font-size:24px;font-weight:700;cursor:pointer;transition:all 0.1s;">
-          €1,20
-        </button>
-      </div>
-    </section>
-
-    <section class="quantity-section" aria-labelledby="qty-title">
-      <h2 id="qty-title" class="section-title">Hoeveel oliebollen?</h2>
-      <div class="quantity-grid" role="group" aria-label="Kies aantal oliebollen">
-        <button class="qty-btn" data-qty="1" aria-label="1 oliebol">1</button>
-        <button class="qty-btn" data-qty="2" aria-label="2 oliebollen">2</button>
-        <button class="qty-btn" data-qty="3" aria-label="3 oliebollen">3</button>
-        <button class="qty-btn" data-qty="4" aria-label="4 oliebollen">4</button>
-        <button class="qty-btn" data-qty="5" aria-label="5 oliebollen">5</button>
-        <button class="qty-btn" data-qty="6" aria-label="6 oliebollen">6</button>
-        <button class="qty-btn" data-qty="7" aria-label="7 oliebollen">7</button>
-        <button class="qty-btn" data-qty="8" aria-label="8 oliebollen">8</button>
-        <button class="qty-btn" data-qty="9" aria-label="9 oliebollen">9</button>
-        <button class="qty-btn" data-qty="10" aria-label="10 oliebollen">10</button>
-      </div>
-      <div class="custom-qty">
-        <label for="customQty">Anders:</label>
-        <input type="number" id="customQty" min="1" max="99" step="1" inputmode="numeric" aria-label="Aantal oliebollen" placeholder="Aantal">
-      </div>
-    </section>
-
-    <div class="total-section" aria-live="polite" aria-atomic="true">
-      <div class="total-label">Totaal te betalen</div>
-      <div class="total-value" id="totalDisplay">€1,20</div>
-    </div>
-
+    <!-- QR Code -->
     <section class="qr-section" aria-labelledby="qr-title">
-      <h2 id="qr-title" class="section-title" style="text-align:center;">Klant scant deze QR-code</h2>
-      <div class="qr-display" style="background:var(--white);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);border:2px solid var(--cream-dark);text-align:center;">
-        <div class="qr-amount" style="font-size:clamp(28px,6vw,40px);font-weight:800;color:var(--green);margin-bottom:16px;" id="qrAmount">€1,20</div>
-        <img id="qrImage" src="" alt="QR-code voor betaling" style="width:200px;height:200px;border-radius:12px;border:2px solid var(--cream-dark);background:white;" onerror="this.style.display='none'">
-        <div style="margin-top:16px;font-size:14px;color:var(--text-light);line-height:1.6;">
-          <div><strong>IBAN:</strong> <span id="qrIban" style="font-family:monospace;">NL41 REVO 5533 2404 97</span></div>
-          <div style="margin-top:4px;"><strong>Omschrijving:</strong> <span id="qrDescription">1 oliebol @ €1,20</span></div>
-        </div>
-        <p style="margin-top:16px;font-size:12px;color:var(--text-light);">Klant opent bankapp → "QR scannen" → bevestigt betaling</p>
-      </div>
+      <p class="qr-instruction" id="qrInstruction">Scan deze QR-code om te betalen</p>
+      <img id="qrImage" class="qr-image" src="" alt="QR-code voor betaling" onerror="this.style.display='none'">
     </section>
 
-    <footer class="info-footer">
-      <p>Scan → Kies aantal → Betaal in je bankapp</p>
-      <p>Geen kosten • Geen account nodig • Werkt offline na eerste laad</p>
-      <div class="banks" aria-label="Ondersteunde banken">
-        <span class="bank-tag">ING</span>
-        <span class="bank-tag">Rabobank</span>
-        <span class="bank-tag">ABN AMRO</span>
-        <span class="bank-tag">Bunq</span>
-        <span class="bank-tag">Revolut</span>
-        <span class="bank-tag">Knab</span>
-        <span class="bank-tag">SNS</span>
-        <span class="bank-tag">RegioBank</span>
-        <span class="bank-tag">ASN</span>
-        <span class="bank-tag">Triodos</span>
+    <!-- Controls (below QR, hidden when showing customer) -->
+    <section class="controls-section" id="controlsSection">
+      <!-- Price selector -->
+      <div class="control-group">
+        <label class="control-label">Prijs per oliebol</label>
+        <div class="price-btn-grid">
+          <button class="price-btn" data-price="1.10" aria-label="€1,10 per oliebol">€1,10</button>
+          <button class="price-btn" data-price="1.20" aria-label="€1,20 per oliebol">€1,20</button>
+        </div>
       </div>
-    </footer>
+
+      <!-- Quantity buttons -->
+      <div class="control-group">
+        <label class="control-label">Aantal oliebollen</label>
+        <div class="btn-grid" id="qtyGrid" role="group" aria-label="Kies aantal oliebollen">
+          <!-- Qty buttons 1-10 injected by JS -->
+        </div>
+        <div style="margin-top:10px;">
+          <input type="number" id="customQty" class="custom-input" min="1" max="99" step="1" inputmode="numeric" aria-label="Aangepast aantal" placeholder="Aangepast aantal">
+        </div>
+      </div>
+
+      <!-- Toggle to hide controls when showing customer -->
+      <button class="toggle-controls" id="toggleControls" aria-label="Verberg bediening, toon alleen QR aan klant">
+        Toon aan klant (verberg bediening)
+      </button>
+    </section>
   </div>
 
   <script src="app.js"></script>

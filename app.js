@@ -2,82 +2,134 @@
 const CONFIG = {
   iban: 'NL41REVO5533240497',
   name: "Kay's Oliebollen",
-  description: 'Oliebollen',
-  pricePerItem: 1.20, // Default, overridden by admin or price selector
-  prices: [1.10, 1.20] // Available prices
+  prices: {
+    '1.10': { minQty: 1, maxQty: 10, hasCustom: false },
+    '1.20': { minQty: 1, maxQty: 9, hasCustom: true }
+  }
 };
 
-try {
-  const storedPrice = localStorage.getItem('oliebollen_price');
-  if (storedPrice) {
-    const parsed = parseFloat(storedPrice);
-    if (!isNaN(parsed) && CONFIG.prices.includes(parsed)) {
-      CONFIG.pricePerItem = parsed;
-    }
-  }
-} catch (e) { }
-
 // ====== STATE ======
+let selectedPrice = '1.20';
 let selectedQty = 1;
-let selectedPrice = CONFIG.pricePerItem;
+let isCustomQty = false;
+let showingCustomer = false;
 let qrCodes = {};
 
 // ====== DOM ELEMENTS ======
-let priceDisplay, totalDisplay, qtyButtons, customQtyInput, qrImage, qrAmount, qrIban, qrDescription, priceButtons;
+let summaryPrice, summaryQty, summaryTotal, qrImage, qrInstruction;
+let priceButtons, qtyGrid, customQtyInput, toggleControls, controlsSection;
 
 // ====== UTILS ======
 function formatEuro(amount) {
   return '€' + amount.toFixed(2).replace('.', ',');
 }
 
+function getPriceConfig() {
+  return CONFIG.prices[selectedPrice];
+}
+
+function getMaxQty() {
+  return getPriceConfig().maxQty;
+}
+
 function updateDisplays() {
-  if (!priceDisplay || !totalDisplay || !qrAmount || !qrIban || !qrDescription) return;
-  priceDisplay.textContent = formatEuro(selectedPrice);
-  const total = selectedPrice * selectedQty;
-  totalDisplay.textContent = formatEuro(total);
-  qrAmount.textContent = formatEuro(total);
+  const priceNum = parseFloat(selectedPrice);
+  const total = priceNum * selectedQty;
+
+  if (summaryPrice) summaryPrice.textContent = formatEuro(priceNum);
+  if (summaryQty) summaryQty.textContent = isCustomQty ? selectedQty + ' (aangepast)' : selectedQty;
+  if (summaryTotal) summaryTotal.textContent = formatEuro(total);
+
   updateQRCode();
+  updateQtyButtons();
   updatePriceButtons();
-}
-
-function setQty(qty) {
-  selectedQty = Math.max(1, Math.min(99, Math.floor(qty)));
-  if (qtyButtons) {
-    qtyButtons.forEach(btn => {
-      const btnQty = parseInt(btn.dataset.qty, 10);
-      btn.classList.toggle('selected', btnQty === selectedQty);
-    });
-  }
-  if (customQtyInput) customQtyInput.value = '';
-  updateDisplays();
-}
-
-function setPrice(price) {
-  selectedPrice = price;
-  try { localStorage.setItem('oliebollen_price', price.toFixed(2)); } catch (e) {}
-  if (priceButtons) {
-    priceButtons.forEach(btn => {
-      btn.classList.toggle('selected', parseFloat(btn.dataset.price) === price);
-    });
-  }
-  updateDisplays();
+  updateCustomInput();
 }
 
 function updatePriceButtons() {
   if (!priceButtons) return;
   priceButtons.forEach(btn => {
-    btn.classList.toggle('selected', parseFloat(btn.dataset.price) === selectedPrice);
+    btn.classList.toggle('selected', btn.dataset.price === selectedPrice);
+  });
+  // Rebuild qty grid when price changes
+  buildQtyGrid();
+}
+
+function buildQtyGrid() {
+  if (!qtyGrid) return;
+  const config = getPriceConfig();
+  const maxQty = config.maxQty;
+
+  qtyGrid.innerHTML = '';
+  for (let i = 1; i <= maxQty; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'control-btn';
+    btn.dataset.qty = i;
+    btn.textContent = i;
+    btn.setAttribute('aria-label', i + (i === 1 ? ' oliebol' : ' oliebollen'));
+    btn.addEventListener('click', () => setQty(i, false));
+    qtyGrid.appendChild(btn);
+  }
+}
+
+function updateQtyButtons() {
+  if (!qtyGrid) return;
+  qtyGrid.querySelectorAll('.control-btn').forEach(btn => {
+    const btnQty = parseInt(btn.dataset.qty, 10);
+    btn.classList.toggle('selected', !isCustomQty && btnQty === selectedQty);
   });
 }
 
-// ====== LOAD QR CODES FROM JSON ======
+function updateCustomInput() {
+  if (!customQtyInput) return;
+  const config = getPriceConfig();
+
+  if (config.hasCustom) {
+    customQtyInput.style.display = 'block';
+    if (isCustomQty) {
+      customQtyInput.value = selectedQty;
+    } else {
+      customQtyInput.value = '';
+      customQtyInput.placeholder = 'Aangepast aantal (1-99)';
+    }
+  } else {
+    customQtyInput.style.display = 'none';
+    isCustomQty = false;
+  }
+}
+
+function setQty(qty, custom = false) {
+  const config = getPriceConfig();
+  const maxQty = config.maxQty;
+
+  if (custom) {
+    isCustomQty = true;
+    selectedQty = Math.max(1, Math.min(99, Math.floor(qty)));
+  } else {
+    isCustomQty = false;
+    selectedQty = Math.max(config.minQty, Math.min(maxQty, Math.floor(qty)));
+  }
+  updateDisplays();
+}
+
+function setPrice(price) {
+  if (!CONFIG.prices[price]) return;
+  selectedPrice = price;
+  // Reset quantity to 1 when price changes
+  selectedQty = 1;
+  isCustomQty = false;
+  try { localStorage.setItem('oliebollen_price', price); } catch (e) {}
+  updateDisplays();
+}
+
+// ====== QR CODE LOADING ======
 async function loadQRCodes() {
   try {
     const response = await fetch('qr-codes.json');
     if (response.ok) {
       qrCodes = await response.json();
     } else {
-      console.warn('Could not load qr-codes.json, using fallback');
+      console.warn('Could not load qr-codes.json');
     }
   } catch (e) {
     console.warn('Error loading qr-codes.json:', e);
@@ -85,44 +137,49 @@ async function loadQRCodes() {
 }
 
 function updateQRCode() {
-  if (!qrImage || !qrIban || !qrDescription) return;
+  if (!qrImage || !qrInstruction) return;
 
-  const priceKey = selectedPrice.toFixed(2); // "1.10" or "1.20"
+  const priceKey = selectedPrice;
   const qtyKey = selectedQty.toString();
 
   const qrUrl = qrCodes[priceKey]?.[qtyKey];
 
-  if (qrUrl) {
+  if (qrUrl && !qrUrl.startsWith('MISSING') && !qrUrl.startsWith('QR_CODE')) {
     qrImage.src = qrUrl;
     qrImage.style.display = 'block';
-    qrImage.onerror = () => {
-      qrImage.style.display = 'none';
-      console.warn('QR image failed to load:', qrUrl);
-    };
+    qrInstruction.textContent = 'Scan deze QR-code om te betalen';
   } else {
     qrImage.style.display = 'none';
+    qrInstruction.textContent = 'QR-code niet beschikbaar voor deze combinatie';
   }
+}
 
-  // Update displayed info
-  const iban = CONFIG.iban.replace(/\s/g, '');
-  qrIban.textContent = iban.replace(/(.{4})/g, '$1 ').trim();
-  const desc = `${selectedQty} ${selectedQty === 1 ? 'oliebol' : 'oliebollen'} @ ${formatEuro(selectedPrice)}`;
-  qrDescription.textContent = desc;
+function toggleCustomerView() {
+  showingCustomer = !showingCustomer;
+  document.body.classList.toggle('showing-customer', showingCustomer);
+  if (toggleControls) {
+    toggleControls.textContent = showingCustomer
+      ? 'Toon bediening'
+      : 'Toon aan klant (verberg bediening)';
+  }
 }
 
 // ====== INITIALIZE ======
 async function init() {
-  priceDisplay = document.getElementById('priceDisplay');
-  totalDisplay = document.getElementById('totalDisplay');
-  qtyButtons = document.querySelectorAll('.qty-btn[data-qty]');
-  customQtyInput = document.getElementById('customQty');
+  // Get DOM elements
+  summaryPrice = document.getElementById('summaryPrice');
+  summaryQty = document.getElementById('summaryQty');
+  summaryTotal = document.getElementById('summaryTotal');
   qrImage = document.getElementById('qrImage');
-  qrAmount = document.getElementById('qrAmount');
-  qrIban = document.getElementById('qrIban');
-  qrDescription = document.getElementById('qrDescription');
+  qrInstruction = document.getElementById('qrInstruction');
   priceButtons = document.querySelectorAll('.price-btn[data-price]');
+  qtyGrid = document.getElementById('qtyGrid');
+  customQtyInput = document.getElementById('customQty');
+  toggleControls = document.getElementById('toggleControls');
+  controlsSection = document.getElementById('controlsSection');
 
-  if (!priceDisplay || !totalDisplay || qtyButtons.length === 0 || !customQtyInput || !qrImage || !qrAmount || !qrIban || !qrDescription) {
+  if (!summaryPrice || !summaryQty || !summaryTotal || !qrImage || !qrInstruction ||
+      priceButtons.length === 0 || !qtyGrid || !customQtyInput || !toggleControls) {
     console.error('Missing DOM elements');
     return;
   }
@@ -130,9 +187,9 @@ async function init() {
   // Load QR codes first
   await loadQRCodes();
 
-  // Quantity buttons
-  qtyButtons.forEach(btn => {
-    btn.addEventListener('click', () => setQty(parseInt(btn.dataset.qty, 10)));
+  // Price buttons
+  priceButtons.forEach(btn => {
+    btn.addEventListener('click', () => setPrice(btn.dataset.price));
   });
 
   // Custom quantity input
@@ -141,25 +198,22 @@ async function init() {
     if (val === '') return;
     const qty = parseInt(val, 10);
     if (!isNaN(qty) && qty >= 1 && qty <= 99) {
-      setQty(qty);
-      qtyButtons.forEach(btn => btn.classList.remove('selected'));
+      setQty(qty, true);
     }
   });
 
   customQtyInput.addEventListener('blur', () => {
-    if (customQtyInput.value.trim() === '') {
+    if (customQtyInput.value.trim() === '' && isCustomQty) {
       customQtyInput.value = selectedQty;
     }
   });
 
-  // Price buttons (€1.10 / €1.20)
-  priceButtons.forEach(btn => {
-    btn.addEventListener('click', () => setPrice(parseFloat(btn.dataset.price)));
-  });
+  // Toggle customer view
+  toggleControls.addEventListener('click', toggleCustomerView);
 
-  // Initial display
+  // Build initial qty grid and update displays
+  buildQtyGrid();
   updateDisplays();
-  setQty(1);
 
   // Service Worker
   if ('serviceWorker' in navigator) {
