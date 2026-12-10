@@ -24,13 +24,8 @@ let selectedQty = 1;
 let currentModal = null;
 let currentKeydownHandler = null;
 
-// ====== DOM ELEMENTS ======
-const priceDisplay = document.getElementById('priceDisplay');
-const totalDisplay = document.getElementById('totalDisplay');
-const payBtn = document.getElementById('payBtn');
-const payBtnText = document.getElementById('payBtnText');
-const qtyButtons = document.querySelectorAll('.qty-btn[data-qty]');
-const customQtyInput = document.getElementById('customQty');
+// ====== DOM ELEMENTS (will be set in init) ======
+let priceDisplay, totalDisplay, payBtn, payBtnText, qtyButtons, customQtyInput;
 
 // ====== UTILS ======
 function formatEuro(amount) {
@@ -38,6 +33,7 @@ function formatEuro(amount) {
 }
 
 function updateDisplays() {
+  if (!priceDisplay || !totalDisplay || !payBtnText || !payBtn) return;
   priceDisplay.textContent = formatEuro(CONFIG.pricePerItem);
   const total = CONFIG.pricePerItem * selectedQty;
   totalDisplay.textContent = formatEuro(total);
@@ -47,11 +43,13 @@ function updateDisplays() {
 
 function setQty(qty) {
   selectedQty = Math.max(1, Math.min(99, Math.floor(qty)));
-  qtyButtons.forEach(btn => {
-    const btnQty = parseInt(btn.dataset.qty, 10);
-    btn.classList.toggle('selected', btnQty === selectedQty);
-  });
-  customQtyInput.value = '';
+  if (qtyButtons) {
+    qtyButtons.forEach(btn => {
+      const btnQty = parseInt(btn.dataset.qty, 10);
+      btn.classList.toggle('selected', btnQty === selectedQty);
+    });
+  }
+  if (customQtyInput) customQtyInput.value = '';
   updateDisplays();
 }
 
@@ -59,14 +57,9 @@ function setQty(qty) {
 function buildEPCQRData(amount, description) {
   const iban = CONFIG.iban.replace(/\s/g, '');
   const amountStr = amount.toFixed(2).replace('.', ',');
-
   const lines = [
     'BCD', '001', '1', 'SCT',
-    CONFIG.name,
-    iban,
-    amountStr,
-    '',
-    description,
+    CONFIG.name, iban, amountStr, '', description,
     '', '', '', '', '', '', '', '', ''
   ];
   return lines.join('\n');
@@ -85,10 +78,8 @@ function showPaymentModal(amount, description) {
   const ibanFormatted = iban.replace(/(.{4})/g, '$1 ').trim();
   const amountStr = formatEuro(amount);
 
-  // Remove existing modal
   closePaymentModal();
 
-  // Build modal HTML
   const modal = document.createElement('div');
   modal.id = 'paymentModal';
   modal.setAttribute('role', 'dialog');
@@ -132,7 +123,6 @@ function showPaymentModal(amount, description) {
     </div>
   `;
 
-  // Add styles if not present
   if (!document.getElementById('modalStyles')) {
     const styles = document.createElement('style');
     styles.id = 'modalStyles';
@@ -166,17 +156,14 @@ function showPaymentModal(amount, description) {
   document.body.style.overflow = 'hidden';
   currentModal = modal;
 
-  // Attach event listeners (CSP-safe, no inline onclick)
   modal.querySelector('.modal-overlay').addEventListener('click', closePaymentModal);
   modal.querySelector('.modal-close').addEventListener('click', closePaymentModal);
   modal.querySelectorAll('.copy-btn').forEach(btn => {
     btn.addEventListener('click', () => copyToClipboard(btn.dataset.copy, btn.dataset.msg));
   });
 
-  // Focus trap
   modal.querySelector('.modal-close').focus();
 
-  // ESC to close
   currentKeydownHandler = (e) => { if (e.key === 'Escape') closePaymentModal(); };
   document.addEventListener('keydown', currentKeydownHandler);
 }
@@ -224,39 +211,78 @@ function showToast(message) {
   setTimeout(() => toast.remove(), 2500);
 }
 
-// ====== EVENT LISTENERS ======
-qtyButtons.forEach(btn => {
-  btn.addEventListener('click', () => setQty(parseInt(btn.dataset.qty, 10)));
-});
-
-customQtyInput.addEventListener('input', (e) => {
-  const val = e.target.value.trim();
-  if (val === '') return;
-  const qty = parseInt(val, 10);
-  if (!isNaN(qty) && qty >= 1 && qty <= 99) {
-    setQty(qty);
-    qtyButtons.forEach(btn => btn.classList.remove('selected'));
-  }
-});
-
-customQtyInput.addEventListener('blur', () => {
-  if (customQtyInput.value.trim() === '') {
-    customQtyInput.value = selectedQty;
-  }
-});
-
-payBtn.addEventListener('click', () => {
-  const amount = CONFIG.pricePerItem * selectedQty;
-  const description = `${selectedQty} ${selectedQty === 1 ? 'oliebol' : 'oliebollen'} @ ${formatEuro(CONFIG.pricePerItem)}`;
-  showPaymentModal(amount, description);
-});
-
 // ====== INITIALIZE ======
-updateDisplays();
-setQty(1);
+function init() {
+  // Get DOM elements
+  priceDisplay = document.getElementById('priceDisplay');
+  totalDisplay = document.getElementById('totalDisplay');
+  payBtn = document.getElementById('payBtn');
+  payBtnText = document.getElementById('payBtnText');
+  qtyButtons = document.querySelectorAll('.qty-btn[data-qty]');
+  customQtyInput = document.getElementById('customQty');
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => { });
+  // Debug: show element status on page
+  const debugDiv = document.createElement('div');
+  debugDiv.id = 'debugInfo';
+  debugDiv.style.cssText = 'position:fixed;top:10px;right:10px;background:#1a5f3a;color:white;padding:8px 12px;font-size:11px;font-family:monospace;z-index:9999;border-radius:8px;max-width:300px;';
+  debugDiv.innerHTML = `
+    priceDisplay: ${priceDisplay ? '✓' : '✗'}<br>
+    totalDisplay: ${totalDisplay ? '✓' : '✗'}<br>
+    payBtn: ${payBtn ? '✓' : '✗'}<br>
+    payBtnText: ${payBtnText ? '✓' : '✗'}<br>
+    qtyButtons: ${qtyButtons.length}<br>
+    customQty: ${customQtyInput ? '✓' : '✗'}
+  `;
+  document.body.appendChild(debugDiv);
+  setTimeout(() => debugDiv.remove(), 5000);
+
+  if (!priceDisplay || !totalDisplay || !payBtn || !payBtnText || qtyButtons.length === 0 || !customQtyInput) {
+    console.error('Missing DOM elements');
+    return;
+  }
+
+  // Event listeners
+  qtyButtons.forEach(btn => {
+    btn.addEventListener('click', () => setQty(parseInt(btn.dataset.qty, 10)));
   });
+
+  customQtyInput.addEventListener('input', (e) => {
+    const val = e.target.value.trim();
+    if (val === '') return;
+    const qty = parseInt(val, 10);
+    if (!isNaN(qty) && qty >= 1 && qty <= 99) {
+      setQty(qty);
+      qtyButtons.forEach(btn => btn.classList.remove('selected'));
+    }
+  });
+
+  customQtyInput.addEventListener('blur', () => {
+    if (customQtyInput.value.trim() === '') {
+      customQtyInput.value = selectedQty;
+    }
+  });
+
+  payBtn.addEventListener('click', () => {
+    const amount = CONFIG.pricePerItem * selectedQty;
+    const description = `${selectedQty} ${selectedQty === 1 ? 'oliebol' : 'oliebollen'} @ ${formatEuro(CONFIG.pricePerItem)}`;
+    showPaymentModal(amount, description);
+  });
+
+  // Initial display
+  updateDisplays();
+  setQty(1);
+
+  // Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => { });
+    });
+  }
+}
+
+// Run when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
 }
