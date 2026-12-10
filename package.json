@@ -1,0 +1,23 @@
+{
+  "name": "oliebollen-payment",
+  "version": "1.0.0",
+  "description": "**Zero fees. Zero subscriptions. One QR code forever.**",
+  "main": "admin.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kaysessink/oliebollen.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Kaysessink/oliebollen/issues"
+  },
+  "homepage": "https://github.com/Kaysessink/oliebollen#readme",
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
