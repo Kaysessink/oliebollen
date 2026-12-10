@@ -21,6 +21,8 @@ try {
 
 // ====== STATE ======
 let selectedQty = 1;
+let currentModal = null;
+let currentKeydownHandler = null;
 
 // ====== DOM ELEMENTS ======
 const priceDisplay = document.getElementById('priceDisplay');
@@ -57,28 +59,20 @@ function setQty(qty) {
 function buildEPCQRData(amount, description) {
   const iban = CONFIG.iban.replace(/\s/g, '');
   const amountStr = amount.toFixed(2).replace('.', ',');
-  const bic = 'REVONL21'; // Revolut BIC
 
-  // EPC QR Code format (SEPA Credit Transfer)
-  // BCD (Belgian Mobile ID) / EPC standard
   const lines = [
-    'BCD',                    // Service tag
-    '001',                    // Version
-    '1',                      // Character set (1 = UTF-8)
-    'SCT',                    // SEPA Credit Transfer
-    CONFIG.name,              // Beneficiary name
-    iban,                     // IBAN
-    amountStr,                // Amount in EUR (comma decimal)
-    '',                       // Purpose (empty)
-    description,              // Remittance information
-    '', '', '', '', '', '', '', '', '' // Reserved fields
+    'BCD', '001', '1', 'SCT',
+    CONFIG.name,
+    iban,
+    amountStr,
+    '',
+    description,
+    '', '', '', '', '', '', '', '', ''
   ];
   return lines.join('\n');
 }
 
 function generateQRCode(data) {
-  // Use a simple QR code generator via Google Chart API (reliable, no auth)
-  // Or use a lightweight JS library - but for simplicity and reliability:
   const encoded = encodeURIComponent(data);
   return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=H&data=${encoded}`;
 }
@@ -92,38 +86,36 @@ function showPaymentModal(amount, description) {
   const amountStr = formatEuro(amount);
 
   // Remove existing modal
-  const existing = document.getElementById('paymentModal');
-  if (existing) existing.remove();
+  closePaymentModal();
 
+  // Build modal HTML
   const modal = document.createElement('div');
   modal.id = 'paymentModal';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.setAttribute('aria-labelledby', 'modalTitle');
   modal.innerHTML = `
-    <div class="modal-overlay" onclick="closePaymentModal()"></div>
+    <div class="modal-overlay"></div>
     <div class="modal-content">
       <header class="modal-header">
         <h2 id="modalTitle">Betaal ${amountStr}</h2>
-        <button class="modal-close" onclick="closePaymentModal()" aria-label="Sluiten">✕</button>
+        <button class="modal-close" aria-label="Sluiten">✕</button>
       </header>
       <div class="modal-body">
         <p class="modal-instruction">Open je bankapp → <strong>Scan QR-code</strong> of kopieer de gegevens</p>
-
         <div class="qr-container">
           <img src="${qrUrl}" alt="QR-code voor betaling van ${amountStr}" class="qr-image" onerror="this.onerror=null; this.src='https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=H&data=${encodeURIComponent('BCD\n001\n1\nSCT\nKay\\'s Oliebollen\nNL41REVO5533240497\n' + amount.toFixed(2).replace('.', ',') + '\n\n' + description)}'">
         </div>
-
         <div class="payment-details">
           <div class="detail-row">
             <span class="detail-label">IBAN</span>
-            <span class="detail-value iban-value" id="modalIban">${ibanFormatted}</span>
-            <button class="copy-btn" onclick="copyToClipboard('${iban}', 'IBAN gekopieerd')">Kopiëren</button>
+            <span class="detail-value iban-value">${ibanFormatted}</span>
+            <button class="copy-btn" data-copy="${iban}" data-msg="IBAN gekopieerd">Kopiëren</button>
           </div>
           <div class="detail-row">
             <span class="detail-label">Bedrag</span>
-            <span class="detail-value" id="modalAmount">${amountStr}</span>
-            <button class="copy-btn" onclick="copyToClipboard('${amount.toFixed(2)}', 'Bedrag gekopieerd')">Kopiëren</button>
+            <span class="detail-value">${amountStr}</span>
+            <button class="copy-btn" data-copy="${amount.toFixed(2)}" data-msg="Bedrag gekopieerd">Kopiëren</button>
           </div>
           <div class="detail-row">
             <span class="detail-label">Naam</span>
@@ -132,10 +124,9 @@ function showPaymentModal(amount, description) {
           <div class="detail-row">
             <span class="detail-label">Omschrijving</span>
             <span class="detail-value">${description}</span>
-            <button class="copy-btn" onclick="copyToClipboard('${description}', 'Omschrijving gekopieerd')">Kopiëren</button>
+            <button class="copy-btn" data-copy="${description}" data-msg="Omschrijving gekopieerd">Kopiëren</button>
           </div>
         </div>
-
         <p class="modal-note">Werkt in alle Nederlandse bankapps: ING, Rabobank, ABN AMRO, Bunq, Revolut, Knab, SNS, RegioBank, ASN, Triodos, en meer.</p>
       </div>
     </div>
@@ -173,31 +164,37 @@ function showPaymentModal(amount, description) {
 
   document.body.appendChild(modal);
   document.body.style.overflow = 'hidden';
+  currentModal = modal;
+
+  // Attach event listeners (CSP-safe, no inline onclick)
+  modal.querySelector('.modal-overlay').addEventListener('click', closePaymentModal);
+  modal.querySelector('.modal-close').addEventListener('click', closePaymentModal);
+  modal.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => copyToClipboard(btn.dataset.copy, btn.dataset.msg));
+  });
 
   // Focus trap
-  const closeBtn = modal.querySelector('.modal-close');
-  closeBtn.focus();
+  modal.querySelector('.modal-close').focus();
 
   // ESC to close
-  function onKeyDown(e) {
-    if (e.key === 'Escape') closePaymentModal();
-  }
-  document.addEventListener('keydown', onKeyDown);
-  modal.dataset.listener = 'true';
+  currentKeydownHandler = (e) => { if (e.key === 'Escape') closePaymentModal(); };
+  document.addEventListener('keydown', currentKeydownHandler);
 }
 
 function closePaymentModal() {
-  const modal = document.getElementById('paymentModal');
-  if (modal) {
-    modal.remove();
+  if (currentModal) {
+    currentModal.remove();
+    currentModal = null;
     document.body.style.overflow = '';
   }
-  document.removeEventListener('keydown', onKeyDown);
+  if (currentKeydownHandler) {
+    document.removeEventListener('keydown', currentKeydownHandler);
+    currentKeydownHandler = null;
+  }
 }
 
 function copyToClipboard(text, successMsg) {
   navigator.clipboard.writeText(text).then(() => {
-    // Show toast
     showToast(successMsg);
   }).catch(() => {
     showToast('Kopiëren mislukt');
@@ -263,7 +260,3 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => { });
   });
 }
-
-// Expose for inline onclick
-window.closePaymentModal = closePaymentModal;
-window.copyToClipboard = copyToClipboard;
