@@ -24,6 +24,7 @@
       --shadow-press: 0 1px 3px rgba(0,0,0,0.15);
       --radius: 16px;
       --radius-sm: 10px;
+      --deploy-version: "v6-100px-qr";
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -237,6 +238,8 @@
 </head>
 <body>
   <div class="container">
+    <!-- Deployment version indicator -->
+    <div style="text-align:center;font-size:12px;color:#999;margin-bottom:8px;font-family:monospace;" id="deployVersion">Loading...</div>
     <!-- Title -->
     <h1 class="main-title">Kay's Oliebollen</h1>
 

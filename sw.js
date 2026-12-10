@@ -1,7 +1,7 @@
 // Service Worker for offline support
 // Registers automatically from index.html
 
-const CACHE_NAME = 'oliebollen-v4';
+const CACHE_NAME = 'oliebollen-v5';
 const ASSETS = [
   '/',
   '/index.html',
@@ -26,10 +26,17 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Network-first for HTML, cache-first for others
+  // Network-ONLY for HTML (navigation), cache-first for others
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match('/index.html'))
+      fetch(event.request)
+        .then(response => {
+          // Update cache with fresh HTML
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+          return response;
+        })
+        .catch(() => caches.match('/index.html'))
     );
   } else {
     event.respondWith(

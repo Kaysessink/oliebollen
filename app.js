@@ -5,7 +5,8 @@ const CONFIG = {
   prices: {
     '1.10': { minQty: 1, maxQty: 10, hasCustom: false },
     '1.20': { minQty: 1, maxQty: 9, hasCustom: true }
-  }
+  },
+  deployVersion: 'v6-100px-qr'
 };
 
 // ====== STATE ======
@@ -199,6 +200,10 @@ async function init() {
   // Build initial qty grid and update displays
   buildQtyGrid();
   updateDisplays();
+
+  // Show deploy version
+  const versionEl = document.getElementById('deployVersion');
+  if (versionEl) versionEl.textContent = 'Deploy: ' + CONFIG.deployVersion;
 
   // Service Worker
   if ('serviceWorker' in navigator) {
