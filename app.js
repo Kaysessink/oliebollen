@@ -6,7 +6,7 @@ const CONFIG = {
     '1.10': { minQty: 1, maxQty: 10, hasCustom: false },
     '1.20': { minQty: 1, maxQty: 9, hasCustom: true }
   },
-  deployVersion: 'v7-modal-qr'
+  deployVersion: 'v8-guaranteed-fit'
 };
 
 // ====== STATE ======

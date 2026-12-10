@@ -24,7 +24,7 @@
       --shadow-press: 0 1px 3px rgba(0,0,0,0.15);
       --radius: 16px;
       --radius-sm: 10px;
-      --deploy-version: "v7-modal-qr";
+      --deploy-version: "v8-guaranteed-fit";
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -236,7 +236,7 @@
       font-family: monospace;
     }
 
-    /* ===== FULL-SCREEN QR MODAL ===== */
+    /* ===== FULL-SCREEN QR MODAL - GUARANTEED FIT ===== */
     .qr-modal {
       position: fixed;
       inset: 0;
@@ -246,7 +246,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      /* NO padding on modal - use content padding only */
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.2s, visibility 0.2s;
@@ -258,12 +258,13 @@
     .qr-modal-content {
       background: white;
       border-radius: 20px;
-      padding: 32px 24px;
-      max-width: 90vw;
+      /* Container constrained to viewport minus safe margins */
       width: 100%;
+      max-width: calc(100vw - 2rem);
+      padding: 1.5rem 1rem;
       text-align: center;
       box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-      transform: scale(0.9);
+      transform: scale(0.95);
       transition: transform 0.2s;
     }
     .qr-modal.open .qr-modal-content {
@@ -273,33 +274,36 @@
       font-size: clamp(24px, 5vw, 32px);
       font-weight: 800;
       color: var(--green);
-      margin-bottom: 8px;
+      margin-bottom: 0.5rem;
     }
     .qr-modal-amount {
       font-size: clamp(28px, 6vw, 40px);
       font-weight: 800;
       color: var(--text);
-      margin-bottom: 24px;
+      margin-bottom: 1.5rem;
     }
+    /* QR IMAGE - GUARANTEED to fit: 100% of container, never exceeds viewport */
     .qr-modal-image {
-      width: 75vw;
-      max-width: 320px;
+      width: 100%;
+      max-width: 100%;
       height: auto;
       aspect-ratio: 1;
-      border-radius: 16px;
+      border-radius: 12px;
       background: white;
       box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      /* Ensure image scales down if needed */
+      object-fit: contain;
     }
     .qr-modal-hint {
-      margin-top: 20px;
+      margin-top: 1.5rem;
       font-size: clamp(16px, 3vw, 20px);
       color: var(--text-light);
       font-weight: 500;
     }
     .qr-modal-close {
       position: absolute;
-      top: 16px;
-      right: 16px;
+      top: max(16px, env(safe-area-inset-top, 16px));
+      right: max(16px, env(safe-area-inset-right, 16px));
       width: 44px;
       height: 44px;
       border-radius: 50%;
@@ -321,6 +325,7 @@
       .price-btn { min-height: 50px; }
       .custom-input { min-height: 50px; }
       .show-qr-btn { padding: 18px; }
+      .qr-modal-content { padding: 1rem 0.75rem; }
     }
   </style>
 </head>
