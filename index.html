@@ -115,12 +115,15 @@
       margin-bottom: 16px;
     }
     .qr-image {
-      width: 120px;
-      height: 120px;
+      width: 35vw;
+      max-width: 120px;
+      height: auto;
+      aspect-ratio: 1;
       border-radius: 12px;
       border: 2px solid var(--cream-dark);
       background: white;
       box-shadow: var(--shadow);
+      object-fit: contain;
     }
     .qr-image:empty, .qr-image[src=""] {
       display: none;
@@ -228,7 +231,7 @@
     @media (max-width: 360px) {
       .btn-grid { gap: 8px; }
       .control-btn { min-height: 50px; }
-      .qr-image { width: 120px; height: 120px; }
+      .qr-image { max-width: 100px; }
     }
   </style>
 </head>
