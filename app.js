@@ -12,12 +12,11 @@ const CONFIG = {
 let selectedPrice = '1.20';
 let selectedQty = 1;
 let isCustomQty = false;
-let showingCustomer = false;
 let qrCodes = {};
 
 // ====== DOM ELEMENTS ======
 let summaryPrice, summaryQty, summaryTotal, qrImage, qrInstruction;
-let priceButtons, qtyGrid, customQtyInput, toggleControls, controlsSection;
+let priceButtons, qtyGrid, customQtyInput, controlsSection;
 
 // ====== UTILS ======
 function formatEuro(amount) {
@@ -154,16 +153,6 @@ function updateQRCode() {
   }
 }
 
-function toggleCustomerView() {
-  showingCustomer = !showingCustomer;
-  document.body.classList.toggle('showing-customer', showingCustomer);
-  if (toggleControls) {
-    toggleControls.textContent = showingCustomer
-      ? 'Toon bediening'
-      : 'Toon aan klant (verberg bediening)';
-  }
-}
-
 // ====== INITIALIZE ======
 async function init() {
   // Get DOM elements
@@ -175,11 +164,10 @@ async function init() {
   priceButtons = document.querySelectorAll('.price-btn[data-price]');
   qtyGrid = document.getElementById('qtyGrid');
   customQtyInput = document.getElementById('customQty');
-  toggleControls = document.getElementById('toggleControls');
   controlsSection = document.getElementById('controlsSection');
 
   if (!summaryPrice || !summaryQty || !summaryTotal || !qrImage || !qrInstruction ||
-      priceButtons.length === 0 || !qtyGrid || !customQtyInput || !toggleControls) {
+      priceButtons.length === 0 || !qtyGrid || !customQtyInput) {
     console.error('Missing DOM elements');
     return;
   }
@@ -207,9 +195,6 @@ async function init() {
       customQtyInput.value = selectedQty;
     }
   });
-
-  // Toggle customer view
-  toggleControls.addEventListener('click', toggleCustomerView);
 
   // Build initial qty grid and update displays
   buildQtyGrid();
