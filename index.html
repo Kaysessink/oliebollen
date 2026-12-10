@@ -6,6 +6,9 @@
   <meta name="description" content="Kay's Oliebollen - Scan, kies aantal, betaal in je bankapp">
   <meta name="theme-color" content="#1a5f3a">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Kay's Oliebollen - Betaal met je bankapp</title>
   <style>
     :root {
@@ -60,7 +63,7 @@
     /* Main title */
     .main-title {
       text-align: center;
-      font-size: clamp(32px, 7vw, 44px);
+      font-size: clamp(40px, 9vw, 56px);
       font-weight: 800;
       color: var(--green);
       letter-spacing: -0.5px;
@@ -71,7 +74,7 @@
     .order-summary {
       background: var(--white);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 28px;
       box-shadow: var(--shadow);
       border: 2px solid var(--cream-dark);
       margin-bottom: 20px;
@@ -80,14 +83,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 16px 0;
+      padding: 20px 0;
       border-bottom: 1px solid var(--cream-dark);
-      font-size: clamp(20px, 4vw, 24px);
+      font-size: clamp(28px, 5.5vw, 36px);
     }
     .summary-row:last-of-type {
       border-bottom: none;
-      font-weight: 700;
-      font-size: clamp(24px, 5vw, 28px);
+      font-weight: 800;
+      font-size: clamp(32px, 6.5vw, 42px);
       color: var(--green);
     }
     .summary-label {
@@ -109,14 +112,14 @@
       margin-bottom: 24px;
     }
     .qr-instruction {
-      font-size: clamp(16px, 3vw, 18px);
+      font-size: clamp(22px, 4vw, 28px);
       font-weight: 600;
       color: var(--text);
       margin-bottom: 16px;
     }
     .qr-image {
-      width: 140px;
-      height: 140px;
+      width: 100px;
+      height: 100px;
       border-radius: 12px;
       border: 2px solid var(--cream-dark);
       background: white;
@@ -130,38 +133,38 @@
     .controls-section {
       background: var(--white);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 24px;
       box-shadow: var(--shadow);
       border: 2px solid var(--cream-dark);
-      margin-top: 40px;
+      margin-top: 48px;
     }
     .control-group {
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
     .control-group:last-child {
       margin-bottom: 0;
     }
     .control-label {
       display: block;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: clamp(20px, 3.5vw, 26px);
+      font-weight: 700;
       color: var(--text);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .btn-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 12px;
     }
     .control-btn {
       aspect-ratio: 1;
-      min-height: 56px;
+      min-height: 64px;
       border: 2px solid var(--cream-dark);
       border-radius: var(--radius-sm);
       background: var(--cream);
       color: var(--text);
-      font-size: clamp(18px, 3.5vw, 24px);
-      font-weight: 700;
+      font-size: clamp(26px, 4.5vw, 34px);
+      font-weight: 800;
       cursor: pointer;
       transition: all 0.1s ease;
       display: flex;
@@ -183,16 +186,16 @@
     .price-btn-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 12px;
     }
     .price-btn {
-      min-height: 56px;
+      min-height: 64px;
       border: 2px solid var(--cream-dark);
       border-radius: var(--radius-sm);
       background: var(--cream);
       color: var(--text);
-      font-size: 22px;
-      font-weight: 700;
+      font-size: clamp(28px, 4.5vw, 36px);
+      font-weight: 800;
       cursor: pointer;
       transition: all 0.1s ease;
     }
@@ -209,10 +212,10 @@
     }
     .custom-input {
       width: 100%;
-      min-height: 56px;
+      min-height: 64px;
       padding: 0 16px;
-      font-size: 22px;
-      font-weight: 600;
+      font-size: clamp(26px, 4.5vw, 34px);
+      font-weight: 700;
       border: 2px solid var(--cream-dark);
       border-radius: var(--radius-sm);
       background: var(--cream);
@@ -226,9 +229,9 @@
     .custom-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
     @media (max-width: 360px) {
-      .btn-grid { gap: 8px; }
-      .control-btn { min-height: 50px; }
-      .qr-image { width: 120px; height: 120px; }
+      .btn-grid { gap: 10px; }
+      .control-btn { min-height: 56px; }
+      .qr-image { width: 100px; height: 100px; }
     }
   </style>
 </head>
