@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Kay's Oliebollen - Scan, kies aantal, betaal in je bankapp">
   <meta name="theme-color" content="#1a5f3a">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://api.qrserver.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'">
   <title>Kay's Oliebollen - Betaal met je bankapp</title>
   <style>
     :root {
@@ -166,6 +166,10 @@
     .custom-qty input:focus { outline: 3px solid var(--green-light); outline-offset: 2px; border-color: var(--green); }
     .custom-qty input::-webkit-outer-spin-button,
     .custom-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .price-btn.selected { background: var(--green); border-color: var(--green); color: var(--white); }
+    .price-btn:hover { background: var(--cream-dark); border-color: var(--green); }
+    .price-btn:active { transform: scale(0.98); }
+    .price-btn:focus-visible { outline: 3px solid var(--green-light); outline-offset: 2px; }
     .total-section {
       background: var(--green);
       border-radius: var(--radius);
@@ -254,6 +258,18 @@
       <div class="price-label">Prijs per oliebol</div>
       <div class="price-value" id="priceDisplay">€1,20</div>
     </div>
+
+    <section class="price-selector" aria-labelledby="price-title" style="margin-bottom:20px;">
+      <h2 id="price-title" class="section-title" style="text-align:center;margin-bottom:12px;">Kies prijs</h2>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button class="price-btn" data-price="1.10" style="flex:1;min-height:56px;border:2px solid var(--cream-dark);border-radius:var(--radius-sm);background:var(--cream);color:var(--text);font-size:24px;font-weight:700;cursor:pointer;transition:all 0.1s;">
+          €1,10
+        </button>
+        <button class="price-btn" data-price="1.20" style="flex:1;min-height:56px;border:2px solid var(--cream-dark);border-radius:var(--radius-sm);background:var(--cream);color:var(--text);font-size:24px;font-weight:700;cursor:pointer;transition:all 0.1s;">
+          €1,20
+        </button>
+      </div>
+    </section>
 
     <section class="quantity-section" aria-labelledby="qty-title">
       <h2 id="qty-title" class="section-title">Hoeveel oliebollen?</h2>
