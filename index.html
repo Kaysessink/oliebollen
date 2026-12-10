@@ -280,10 +280,18 @@
       <div class="total-value" id="totalDisplay">€1,20</div>
     </div>
 
-    <button class="pay-btn" id="payBtn" aria-label="Betaal €1,20 met je bankapp">
-      <span class="icon" aria-hidden="true">💶</span>
-      <span id="payBtnText">Betaal €1,20</span>
-    </button>
+    <section class="qr-section" aria-labelledby="qr-title">
+      <h2 id="qr-title" class="section-title" style="text-align:center;">Klant scant deze QR-code</h2>
+      <div class="qr-display" style="background:var(--white);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);border:2px solid var(--cream-dark);text-align:center;">
+        <div class="qr-amount" style="font-size:clamp(28px,6vw,40px);font-weight:800;color:var(--green);margin-bottom:16px;" id="qrAmount">€1,20</div>
+        <img id="qrImage" src="" alt="QR-code voor betaling" style="width:200px;height:200px;border-radius:12px;border:2px solid var(--cream-dark);background:white;" onerror="this.style.display='none'">
+        <div style="margin-top:16px;font-size:14px;color:var(--text-light);line-height:1.6;">
+          <div><strong>IBAN:</strong> <span id="qrIban" style="font-family:monospace;">NL41 REVO 5533 2404 97</span></div>
+          <div style="margin-top:4px;"><strong>Omschrijving:</strong> <span id="qrDescription">1 oliebol @ €1,20</span></div>
+        </div>
+        <p style="margin-top:16px;font-size:12px;color:var(--text-light);">Klant opent bankapp → "QR scannen" → bevestigt betaling</p>
+      </div>
+    </section>
 
     <footer class="info-footer">
       <p>Scan → Kies aantal → Betaal in je bankapp</p>
