@@ -6,7 +6,7 @@ const CONFIG = {
     '1.10': { minQty: 1, maxQty: 10, hasCustom: false },
     '1.20': { minQty: 1, maxQty: 9, hasCustom: true }
   },
-  deployVersion: 'v6-100px-qr'
+  deployVersion: 'v7-modal-qr'
 };
 
 // ====== STATE ======
@@ -16,8 +16,9 @@ let isCustomQty = false;
 let qrCodes = {};
 
 // ====== DOM ELEMENTS ======
-let summaryPrice, summaryQty, summaryTotal, qrImage, qrInstruction;
-let priceButtons, qtyGrid, customQtyInput, controlsSection;
+let summaryPrice, summaryQty, summaryTotal;
+let priceButtons, qtyGrid, customQtyInput;
+let showQrBtn, qrModal, qrModalImage, qrModalAmount, qrModalClose;
 
 // ====== UTILS ======
 function formatEuro(amount) {
@@ -40,7 +41,6 @@ function updateDisplays() {
   if (summaryQty) summaryQty.textContent = isCustomQty ? selectedQty + ' (aangepast)' : selectedQty;
   if (summaryTotal) summaryTotal.textContent = formatEuro(total);
 
-  updateQRCode();
   updateQtyButtons();
   updatePriceButtons();
   updateCustomInput();
@@ -51,7 +51,6 @@ function updatePriceButtons() {
   priceButtons.forEach(btn => {
     btn.classList.toggle('selected', btn.dataset.price === selectedPrice);
   });
-  // Rebuild qty grid when price changes
   buildQtyGrid();
 }
 
@@ -115,7 +114,6 @@ function setQty(qty, custom = false) {
 function setPrice(price) {
   if (!CONFIG.prices[price]) return;
   selectedPrice = price;
-  // Reset quantity to 1 when price changes
   selectedQty = 1;
   isCustomQty = false;
   try { localStorage.setItem('oliebollen_price', price); } catch (e) {}
@@ -136,22 +134,33 @@ async function loadQRCodes() {
   }
 }
 
-function updateQRCode() {
-  if (!qrImage || !qrInstruction) return;
+// ====== MODAL QR ======
+function openQrModal() {
+  if (!qrModal || !qrModalImage || !qrModalAmount) return;
 
   const priceKey = selectedPrice;
   const qtyKey = selectedQty.toString();
-
   const qrUrl = qrCodes[priceKey]?.[qtyKey];
 
+  const priceNum = parseFloat(selectedPrice);
+  const total = priceNum * selectedQty;
+
   if (qrUrl && !qrUrl.startsWith('MISSING') && !qrUrl.startsWith('QR_CODE')) {
-    qrImage.src = qrUrl;
-    qrImage.style.display = 'block';
-    qrInstruction.textContent = 'Scan deze QR-code om te betalen';
+    qrModalImage.src = qrUrl;
+    qrModalAmount.textContent = formatEuro(total);
   } else {
-    qrImage.style.display = 'none';
-    qrInstruction.textContent = 'QR-code niet beschikbaar voor deze combinatie';
+    qrModalImage.src = '';
+    qrModalAmount.textContent = 'QR niet beschikbaar';
   }
+
+  qrModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeQrModal() {
+  if (!qrModal) return;
+  qrModal.classList.remove('open');
+  document.body.style.overflow = '';
 }
 
 // ====== INITIALIZE ======
@@ -160,15 +169,18 @@ async function init() {
   summaryPrice = document.getElementById('summaryPrice');
   summaryQty = document.getElementById('summaryQty');
   summaryTotal = document.getElementById('summaryTotal');
-  qrImage = document.getElementById('qrImage');
-  qrInstruction = document.getElementById('qrInstruction');
   priceButtons = document.querySelectorAll('.price-btn[data-price]');
   qtyGrid = document.getElementById('qtyGrid');
   customQtyInput = document.getElementById('customQty');
-  controlsSection = document.getElementById('controlsSection');
+  showQrBtn = document.getElementById('showQrBtn');
+  qrModal = document.getElementById('qrModal');
+  qrModalImage = document.getElementById('qrModalImage');
+  qrModalAmount = document.getElementById('qrModalAmount');
+  qrModalClose = document.getElementById('qrModalClose');
 
-  if (!summaryPrice || !summaryQty || !summaryTotal || !qrImage || !qrInstruction ||
-      priceButtons.length === 0 || !qtyGrid || !customQtyInput) {
+  if (!summaryPrice || !summaryQty || !summaryTotal ||
+      priceButtons.length === 0 || !qtyGrid || !customQtyInput ||
+      !showQrBtn || !qrModal || !qrModalImage || !qrModalAmount || !qrModalClose) {
     console.error('Missing DOM elements');
     return;
   }
@@ -195,6 +207,18 @@ async function init() {
     if (customQtyInput.value.trim() === '' && isCustomQty) {
       customQtyInput.value = selectedQty;
     }
+  });
+
+  // Show QR modal
+  showQrBtn.addEventListener('click', openQrModal);
+
+  // Close modal handlers
+  qrModalClose.addEventListener('click', closeQrModal);
+  qrModal.addEventListener('click', (e) => {
+    if (e.target === qrModal) closeQrModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeQrModal();
   });
 
   // Build initial qty grid and update displays

@@ -24,7 +24,7 @@
       --shadow-press: 0 1px 3px rgba(0,0,0,0.15);
       --radius: 16px;
       --radius-sm: 10px;
-      --deploy-version: "v6-100px-qr";
+      --deploy-version: "v7-modal-qr";
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -41,7 +41,7 @@
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { font-size: 20px; -webkit-text-size-adjust: 100%; }
+    html { font-size: 18px; -webkit-text-size-adjust: 100%; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       background: var(--cream);
@@ -55,7 +55,7 @@
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding: 24px 20px 40px;
+      padding: 16px 16px 24px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -64,107 +64,109 @@
     /* Main title */
     .main-title {
       text-align: center;
-      font-size: clamp(40px, 9vw, 56px);
+      font-size: clamp(36px, 8vw, 48px);
       font-weight: 800;
       color: var(--green);
       letter-spacing: -0.5px;
-      margin-bottom: 24px;
-    }
-
-    /* Order summary card */
-    .order-summary {
-      background: var(--white);
-      border-radius: var(--radius);
-      padding: 28px;
-      box-shadow: var(--shadow);
-      border: 2px solid var(--cream-dark);
       margin-bottom: 20px;
     }
-    .summary-row {
+
+    /* Compact summary bar (single line) */
+    .summary-bar {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      border: 2px solid var(--cream-dark);
+      margin-bottom: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 20px 0;
-      border-bottom: 1px solid var(--cream-dark);
-      font-size: clamp(28px, 5.5vw, 36px);
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .summary-row:last-of-type {
-      border-bottom: none;
-      font-weight: 800;
-      font-size: clamp(32px, 6.5vw, 42px);
-      color: var(--green);
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
-    .summary-label {
+    .summary-item .label {
+      font-size: 12px;
       color: var(--text-light);
-      font-weight: 500;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
-    .summary-value {
-      font-weight: 700;
+    .summary-item .value {
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 800;
       color: var(--text);
       font-variant-numeric: tabular-nums;
     }
-    .summary-row.total .summary-value {
-      color: var(--green);
-    }
+    .summary-item.total .value { color: var(--green); }
 
-    /* QR section */
-    .qr-section {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    .qr-instruction {
-      font-size: clamp(22px, 4vw, 28px);
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 16px;
-    }
-    .qr-image {
-      width: 100px;
-      height: 100px;
-      border-radius: 12px;
-      border: 2px solid var(--cream-dark);
-      background: white;
-      box-shadow: var(--shadow);
-    }
-    .qr-image:empty, .qr-image[src=""] {
-      display: none;
-    }
-
-    /* Controls section (below QR) */
-    .controls-section {
+    /* Controls card - compact */
+    .controls-card {
       background: var(--white);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 20px;
       box-shadow: var(--shadow);
       border: 2px solid var(--cream-dark);
-      margin-top: 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
     }
     .control-group {
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
-    .control-group:last-child {
-      margin-bottom: 0;
-    }
+    .control-group:last-of-type { margin-bottom: 16px; }
     .control-label {
       display: block;
-      font-size: clamp(20px, 3.5vw, 26px);
+      font-size: clamp(18px, 3.5vw, 24px);
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .btn-grid {
+    .price-btn-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
-    .control-btn {
-      aspect-ratio: 1;
-      min-height: 64px;
+    .price-btn {
+      min-height: 56px;
       border: 2px solid var(--cream-dark);
       border-radius: var(--radius-sm);
       background: var(--cream);
       color: var(--text);
-      font-size: clamp(26px, 4.5vw, 34px);
+      font-size: clamp(24px, 4.5vw, 30px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.1s ease;
+    }
+    .price-btn:hover { background: var(--cream-dark); border-color: var(--green); }
+    .price-btn:active { transform: scale(0.98); }
+    .price-btn.selected {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--white);
+    }
+    .price-btn:focus-visible {
+      outline: 3px solid var(--green-light);
+      outline-offset: 2px;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .control-btn {
+      aspect-ratio: 1;
+      min-height: 56px;
+      border: 2px solid var(--cream-dark);
+      border-radius: var(--radius-sm);
+      background: var(--cream);
+      color: var(--text);
+      font-size: clamp(22px, 4vw, 28px);
       font-weight: 800;
       cursor: pointer;
       transition: all 0.1s ease;
@@ -184,38 +186,11 @@
       outline: 3px solid var(--green-light);
       outline-offset: 2px;
     }
-    .price-btn-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    .price-btn {
-      min-height: 64px;
-      border: 2px solid var(--cream-dark);
-      border-radius: var(--radius-sm);
-      background: var(--cream);
-      color: var(--text);
-      font-size: clamp(28px, 4.5vw, 36px);
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.1s ease;
-    }
-    .price-btn:hover { background: var(--cream-dark); border-color: var(--green); }
-    .price-btn:active { transform: scale(0.98); }
-    .price-btn.selected {
-      background: var(--green);
-      border-color: var(--green);
-      color: var(--white);
-    }
-    .price-btn:focus-visible {
-      outline: 3px solid var(--green-light);
-      outline-offset: 2px;
-    }
     .custom-input {
       width: 100%;
-      min-height: 64px;
+      min-height: 56px;
       padding: 0 16px;
-      font-size: clamp(26px, 4.5vw, 34px);
+      font-size: clamp(22px, 4vw, 28px);
       font-weight: 700;
       border: 2px solid var(--cream-dark);
       border-radius: var(--radius-sm);
@@ -224,49 +199,154 @@
       text-align: center;
       -webkit-appearance: none;
       appearance: textfield;
+      margin-top: 10px;
     }
     .custom-input:focus { outline: 3px solid var(--green-light); outline-offset: 2px; border-color: var(--green); }
     .custom-input::-webkit-outer-spin-button,
     .custom-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
+    /* Show QR Button - primary action */
+    .show-qr-btn {
+      width: 100%;
+      margin-top: auto;
+      padding: 20px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: clamp(22px, 4vw, 28px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.1s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .show-qr-btn:hover { background: var(--green-dark); }
+    .show-qr-btn:active { transform: scale(0.98); }
+    .show-qr-btn:focus-visible {
+      outline: 3px solid var(--green-light);
+      outline-offset: 2px;
+    }
+
+    /* Deployment version indicator */
+    .deploy-badge {
+      text-align: center;
+      font-size: 11px;
+      color: #999;
+      margin-top: 12px;
+      font-family: monospace;
+    }
+
+    /* ===== FULL-SCREEN QR MODAL ===== */
+    .qr-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s, visibility 0.2s;
+    }
+    .qr-modal.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .qr-modal-content {
+      background: white;
+      border-radius: 20px;
+      padding: 32px 24px;
+      max-width: 90vw;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      transform: scale(0.9);
+      transition: transform 0.2s;
+    }
+    .qr-modal.open .qr-modal-content {
+      transform: scale(1);
+    }
+    .qr-modal-title {
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+    .qr-modal-amount {
+      font-size: clamp(28px, 6vw, 40px);
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+    .qr-modal-image {
+      width: 75vw;
+      max-width: 320px;
+      height: auto;
+      aspect-ratio: 1;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+    .qr-modal-hint {
+      margin-top: 20px;
+      font-size: clamp(16px, 3vw, 20px);
+      color: var(--text-light);
+      font-weight: 500;
+    }
+    .qr-modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .qr-modal-close:active { background: rgba(255,255,255,0.3); }
+
     @media (max-width: 360px) {
-      .btn-grid { gap: 10px; }
-      .control-btn { min-height: 56px; }
-      .qr-image { width: 100px; height: 100px; }
+      .btn-grid { gap: 8px; }
+      .control-btn { min-height: 50px; }
+      .price-btn { min-height: 50px; }
+      .custom-input { min-height: 50px; }
+      .show-qr-btn { padding: 18px; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Deployment version indicator -->
-    <div style="text-align:center;font-size:12px;color:#999;margin-bottom:8px;font-family:monospace;" id="deployVersion">Loading...</div>
     <!-- Title -->
     <h1 class="main-title">Kay's Oliebollen</h1>
 
-    <!-- Order Summary -->
-    <div class="order-summary" aria-live="polite">
-      <div class="summary-row">
-        <span class="summary-label">Prijs per oliebol</span>
-        <span class="summary-value" id="summaryPrice">€1,20</span>
+    <!-- Compact Summary Bar -->
+    <div class="summary-bar" aria-live="polite">
+      <div class="summary-item">
+        <span class="label">Prijs</span>
+        <span class="value" id="summaryPrice">€1,20</span>
       </div>
-      <div class="summary-row">
-        <span class="summary-label">Aantal oliebollen</span>
-        <span class="summary-value" id="summaryQty">1</span>
+      <div class="summary-item">
+        <span class="label">Aantal</span>
+        <span class="value" id="summaryQty">1</span>
       </div>
-      <div class="summary-row total">
-        <span class="summary-label">Totaal te betalen</span>
-        <span class="summary-value" id="summaryTotal">€1,20</span>
+      <div class="summary-item total">
+        <span class="label">Totaal</span>
+        <span class="value" id="summaryTotal">€1,20</span>
       </div>
     </div>
 
-    <!-- QR Code -->
-    <section class="qr-section" aria-labelledby="qr-title">
-      <p class="qr-instruction" id="qrInstruction">Scan deze QR-code om te betalen</p>
-      <img id="qrImage" class="qr-image" src="" alt="QR-code voor betaling" onerror="this.style.display='none'">
-    </section>
-
-    <!-- Controls (below QR, hidden when showing customer) -->
-    <section class="controls-section" id="controlsSection">
+    <!-- Controls Card -->
+    <section class="controls-card" id="controlsCard">
       <!-- Price selector -->
       <div class="control-group">
         <label class="control-label">Prijs per oliebol</label>
@@ -282,11 +362,28 @@
         <div class="btn-grid" id="qtyGrid" role="group" aria-label="Kies aantal oliebollen">
           <!-- Qty buttons 1-10 injected by JS -->
         </div>
-        <div style="margin-top:10px;">
-          <input type="number" id="customQty" class="custom-input" min="1" max="99" step="1" inputmode="numeric" aria-label="Aangepast aantal" placeholder="Aangepast aantal">
-        </div>
+        <input type="number" id="customQty" class="custom-input" min="1" max="99" step="1" inputmode="numeric" aria-label="Aangepast aantal" placeholder="Aangepast aantal">
       </div>
+
+      <!-- Big Show QR Button -->
+      <button class="show-qr-btn" id="showQrBtn" aria-label="Toon QR-code aan klant">
+        Toon QR-code aan klant
+      </button>
     </section>
+
+    <!-- Deployment version -->
+    <div class="deploy-badge" id="deployVersion">Loading...</div>
+  </div>
+
+  <!-- Full-screen QR Modal -->
+  <div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <button class="qr-modal-close" id="qrModalClose" aria-label="Sluit QR-code">×</button>
+    <div class="qr-modal-content">
+      <h2 class="qr-modal-title" id="qrModalTitle">Kay's Oliebollen</h2>
+      <div class="qr-modal-amount" id="qrModalAmount">€1,20</div>
+      <img id="qrModalImage" class="qr-modal-image" src="" alt="QR-code voor betaling">
+      <p class="qr-modal-hint">Laat klant scannen met bankapp<br>Tik overal om te sluiten</p>
+    </div>
   </div>
 
   <script src="app.js"></script>
