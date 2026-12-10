@@ -1,7 +1,7 @@
 // Service Worker for offline support
 // Registers automatically from index.html
 
-const CACHE_NAME = 'oliebollen-v1';
+const CACHE_NAME = 'oliebollen-v3';
 const ASSETS = [
   '/',
   '/index.html',
