@@ -1,7 +1,7 @@
 {
   "1.10": {
     "1": "https://revolut.me/kay5plx8?currency=EUR&amount=110&note=",
-    "2": "QR_CODE_URL_OR_BASE64_FOR_2_OLIEBOLLEN_AT_1_10",
+    "https://revolut.me/kay5plx8?currency=EUR&amount=110&note=": "QR_CODE_URL_OR_BASE64_FOR_2_OLIEBOLLEN_AT_1_10",
     "3": "QR_CODE_URL_OR_BASE64_FOR_3_OLIEBOLLEN_AT_1_10",
     "4": "QR_CODE_URL_OR_BASE64_FOR_4_OLIEBOLLEN_AT_1_10",
     "5": "QR_CODE_URL_OR_BASE64_FOR_5_OLIEBOLLEN_AT_1_10",
