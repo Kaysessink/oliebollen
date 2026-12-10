@@ -51,26 +51,31 @@ function setQty(qty) {
   updateDisplays();
 }
 
-// ====== EPC QR CODE (SEPA standard v2 - works in NL banks) ======
+// ====== EPC QR CODE (SEPA standard v2 - exact format for NL banks) ======
 function buildEPCQRData(amount, description) {
   const iban = CONFIG.iban.replace(/\s/g, '');
-  const amountStr = amount.toFixed(2).replace('.', ',');
+  const amountStr = amount.toFixed(2).replace('.', ','); // comma decimal, no € symbol
   const bic = 'REVONL21'; // Revolut BIC
-  // Clean name: remove apostrophes, special chars that break parsers
+  // Clean name: only ASCII letters, numbers, spaces, & and -
   const cleanName = CONFIG.name.replace(/['']/g, '').replace(/[^a-zA-Z0-9\s&-]/g, '');
+  // Clean description: only ASCII, no € symbol, max 140 chars
+  const cleanDesc = description.replace(/[€]/g, 'EUR').replace(/[^a-zA-Z0-9\s@.,&-]/g, '').substring(0, 140);
+
   const lines = [
-    'BCD',           // Service tag
-    '002',           // Version 002 = EPC QR Code standard (NL/DE/AT/etc)
-    '1',             // Character set: 1 = UTF-8
-    'SCT',           // SEPA Credit Transfer
-    cleanName,       // Beneficiary name (max 70 chars, no special chars)
-    iban,            // IBAN (no spaces)
-    amountStr,       // Amount in EUR with comma decimal
-    '',              // Purpose (4 chars, empty)
-    description,     // Remittance info (unstructured, max 140 chars)
-    '',              // Remittance info (structured, empty)
-    '', '', '', '',  // Reserved
-    bic              // BIC (optional but recommended)
+    'BCD',           // 0: Service tag
+    '002',           // 1: Version 002 = EPC standard
+    '1',             // 2: Character set 1 = UTF-8
+    'SCT',           // 3: SEPA Credit Transfer
+    cleanName,       // 4: Beneficiary name (max 70)
+    iban,            // 5: IBAN (no spaces)
+    amountStr,       // 6: Amount EUR with comma (e.g. "3,60")
+    '',              // 7: Purpose (4 chars, empty)
+    cleanDesc,       // 8: Remittance unstructured (max 140)
+    '',              // 9: Remittance structured (empty)
+    '', '', '', '',  // 10-13: Reserved
+    '',              // 14: Reserved
+    '',              // 15: Reserved
+    bic              // 16: BIC (optional)
   ];
   return lines.join('\n');
 }
