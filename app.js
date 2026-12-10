@@ -51,14 +51,26 @@ function setQty(qty) {
   updateDisplays();
 }
 
-// ====== EPC QR CODE ======
+// ====== EPC QR CODE (SEPA standard v2 - works in NL banks) ======
 function buildEPCQRData(amount, description) {
   const iban = CONFIG.iban.replace(/\s/g, '');
   const amountStr = amount.toFixed(2).replace('.', ',');
+  const bic = 'REVONL21'; // Revolut BIC
+  // Clean name: remove apostrophes, special chars that break parsers
+  const cleanName = CONFIG.name.replace(/['']/g, '').replace(/[^a-zA-Z0-9\s&-]/g, '');
   const lines = [
-    'BCD', '001', '1', 'SCT',
-    CONFIG.name, iban, amountStr, '', description,
-    '', '', '', '', '', '', '', '', ''
+    'BCD',           // Service tag
+    '002',           // Version 002 = EPC QR Code standard (NL/DE/AT/etc)
+    '1',             // Character set: 1 = UTF-8
+    'SCT',           // SEPA Credit Transfer
+    cleanName,       // Beneficiary name (max 70 chars, no special chars)
+    iban,            // IBAN (no spaces)
+    amountStr,       // Amount in EUR with comma decimal
+    '',              // Purpose (4 chars, empty)
+    description,     // Remittance info (unstructured, max 140 chars)
+    '',              // Remittance info (structured, empty)
+    '', '', '', '',  // Reserved
+    bic              // BIC (optional but recommended)
   ];
   return lines.join('\n');
 }
