@@ -1,26 +1,26 @@
 ﻿{
   "1.10": {
-    "1": "qr-svg/1.10-1.svg",
-    "2": "qr-svg/1.10-2.svg",
-    "3": "qr-svg/1.10-3.svg",
-    "4": "qr-svg/1.10-4.svg",
-    "5": "qr-svg/1.10-5.svg",
-    "6": "qr-svg/1.10-6.svg",
-    "7": "qr-svg/1.10-7.svg",
-    "8": "qr-svg/1.10-8.svg",
-    "9": "qr-svg/1.10-9.svg",
-    "10": "qr-svg/1.10-10.svg"
+    "1": "qr-jpg/1.10-1.jpeg",
+    "2": "qr-jpg/1.10-2.jpeg",
+    "3": "qr-jpg/1.10-3.jpeg",
+    "4": "qr-jpg/1.10-4.jpeg",
+    "5": "qr-jpg/1.10-5.jpeg",
+    "6": "qr-jpg/1.10-6.jpeg",
+    "7": "qr-jpg/1.10-7.jpeg",
+    "8": "qr-jpg/1.10-8.jpeg",
+    "9": "qr-jpg/1.10-9.jpeg",
+    "10": "qr-jpg/1.10-10.jpeg"
   },
   "1.20": {
-    "1": "qr-svg/1.20-1.svg",
-    "2": "qr-svg/1.20-2.svg",
-    "3": "qr-svg/1.20-3.svg",
-    "4": "qr-svg/1.20-4.svg",
-    "5": "qr-svg/1.20-5.svg",
-    "6": "qr-svg/1.20-6.svg",
-    "7": "qr-svg/1.20-7.svg",
-    "8": "qr-svg/1.20-8.svg",
-    "9": "qr-svg/1.20-9.svg",
-    "custom": "qr-svg/1.20-custom.svg"
+    "1": "qr-jpg/1.20-1.jpeg",
+    "2": "qr-jpg/1.20-2.jpeg",
+    "3": "qr-jpg/1.20-3.jpeg",
+    "4": "qr-jpg/1.20-4.jpeg",
+    "5": "qr-jpg/1.20-5.jpeg",
+    "6": "qr-jpg/1.20-6.jpeg",
+    "7": "qr-jpg/1.20-7.jpeg",
+    "8": "qr-jpg/1.20-8.jpeg",
+    "9": "qr-jpg/1.20-9.jpeg",
+    "custom": "qr-jpg/1.20-custom.jpeg"
   }
 }
